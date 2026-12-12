@@ -29,7 +29,7 @@ export function ProtectedRoute({ allowedRoles, children }) {
     }
   }, [user, loading, allowedRoles, router, pathname]);
 
-  if (loading || !user || (allowedRoles && !allowedRoles.includes(user.role))) {
+  if ((!user && loading) || !user || (allowedRoles && !allowedRoles.includes(user.role))) {
     return (
       <div className="flex flex-1 items-center justify-center py-24">
         <LoadingPizza label="Verifying your PFP session..." />

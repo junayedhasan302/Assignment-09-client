@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { ThemeProvider } from "next-themes";
@@ -29,16 +30,28 @@ export function AppProviders({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [syncing, setSyncing] = useState(true);
+  const lastSyncedAuthIdRef = useRef(null);
 
-  const syncWithBackend = useCallback(async (activeSession) => {
-    if (!activeSession?.user) {
+  const syncWithBackend = useCallback(async (activeSession, { force = false } = {}) => {
+    const authUserId = activeSession?.user?.id;
+    if (!authUserId) {
+      lastSyncedAuthIdRef.current = null;
       setUser(null);
       setToken(null);
       setSyncing(false);
       return null;
     }
 
-    setSyncing(true);
+    // Avoid re-syncing and resetting loading state on window focus / tab switch for the same user
+    if (!force && lastSyncedAuthIdRef.current === authUserId) {
+      setSyncing(false);
+      return null;
+    }
+
+    // Only block UI with loading state on initial sign-in/load, not background refresh
+    if (!lastSyncedAuthIdRef.current) {
+      setSyncing(true);
+    }
     try {
       const tokenRes = await authClient.token();
       const jwt = tokenRes?.data?.token;
@@ -73,6 +86,7 @@ export function AppProviders({ children }) {
         sessionStorage.removeItem("pfp_pending_signup");
       }
 
+      lastSyncedAuthIdRef.current = authUserId;
       setToken(jwt);
       setUser(syncRes.user);
       return syncRes.user;
@@ -81,6 +95,7 @@ export function AppProviders({ children }) {
         toast.error(error.message || "Your account has been blocked.");
         await authClient.signOut();
       }
+      lastSyncedAuthIdRef.current = null;
       setUser(null);
       setToken(null);
       return null;
@@ -104,10 +119,11 @@ export function AppProviders({ children }) {
   }, [session, isPending, syncWithBackend]);
 
   const refreshAuth = useCallback(async () => {
-    return syncWithBackend(session);
+    return syncWithBackend(session, { force: true });
   }, [session, syncWithBackend]);
 
   const signOut = useCallback(async () => {
+    lastSyncedAuthIdRef.current = null;
     setUser(null);
     setToken(null);
     await authClient.signOut();
