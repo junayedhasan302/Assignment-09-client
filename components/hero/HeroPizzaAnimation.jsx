@@ -4,12 +4,27 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 
+const HAND_ASSETS = [
+  "/images/hands/hand-1.png", // Very fair / light
+  "/images/hands/hand-2.png", // Fair warm
+  "/images/hands/hand-3.png", // Medium beige
+  "/images/hands/hand-4.png", // Olive
+  "/images/hands/hand-5.png", // Tan
+  "/images/hands/hand-6.png", // Medium brown
+  "/images/hands/hand-7.png", // Deep brown
+  "/images/hands/hand-8.png", // Dark skin
+];
+
+// Each cycle pairs a natural skin tone with an entry angle (and occasional dual hands)
 const CYCLES = [
-  { angle: 45, double: false },
-  { angle: 220, double: false },
-  { angle: 75, double: true },
-  { angle: 310, double: false },
-  { angle: 135, double: false },
+  { angle: 25, handIndex: 0, double: false },
+  { angle: 215, handIndex: 5, double: false },
+  { angle: 75, handIndex: 2, secondHandIndex: 6, double: true },
+  { angle: 310, handIndex: 3, double: false },
+  { angle: 140, handIndex: 7, double: false },
+  { angle: 0, handIndex: 4, double: false },
+  { angle: 260, handIndex: 1, double: false },
+  { angle: 105, handIndex: 6, double: false },
 ];
 
 const STEAM_DOTS = [
@@ -22,126 +37,33 @@ const STEAM_DOTS = [
   { left: "50%", top: "6%", delay: 1.9, dur: 3.3, dx: -4 },
 ];
 
+// 9.6s 4-stage timeline:
+// 0.00 -> 0.40: Stage A (Pizza rotates slowly, hand enters from outside)
+// 0.40 -> 0.56: Stage B (Pinch: hand settles onto crust, thumb & index pinch)
+// 0.56 -> 0.76: Stage C (Lift: slice separates cleanly & lifts with hand)
+// 0.76 -> 0.92: Stage D (Take Away: hand + slice accelerate out smoothly)
+// 0.92 -> 1.00: Smooth reset for next skin tone & angle
 const CYCLE_MS = 9600;
 const CYCLE_DURATION = 9.6;
-const CYCLE_TIMES = [0, 0.46, 0.58, 0.66, 0.86, 0.94, 1];
+const CYCLE_TIMES = [0, 0.40, 0.52, 0.60, 0.80, 0.92, 1];
 
-function RealisticHand({ reduce }) {
-  return (
-    <motion.svg
-      viewBox="0 0 220 220"
-      className="pointer-events-none absolute -right-4 -top-4 h-48 w-48"
-      aria-hidden="true"
-      animate={
-        reduce
-          ? { opacity: 0 }
-          : {
-              x: [155, 155, -14, -18, 108, 165, 165],
-              y: [-135, -135, 14, 16, -84, -130, -130],
-              rotate: [-6, -6, 0, -2, 7, 11, -6],
-              opacity: [0, 0, 1, 1, 1, 0, 0],
-            }
-        }
-      transition={{
-        duration: CYCLE_DURATION,
-        times: CYCLE_TIMES,
-        ease: "easeInOut",
-      }}
-    >
-      <defs>
-        <linearGradient id="skinBase" x1="15%" y1="0%" x2="85%" y2="100%">
-          <stop offset="0%" stopColor="#F5CCB1" />
-          <stop offset="48%" stopColor="#E2A47E" />
-          <stop offset="100%" stopColor="#BF7C56" />
-        </linearGradient>
-        <linearGradient id="skinDeep" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#D3926B" />
-          <stop offset="100%" stopColor="#A96845" />
-        </linearGradient>
-      </defs>
-      {/* Wrist & forearm */}
-      <path d="M 128 52 L 208 -20 L 236 12 L 152 84 Z" fill="url(#skinBase)" />
-      {/* Back of hand & knuckles */}
-      <path
-        d="M 86 80 Q 112 52 142 60 Q 160 68 148 96 Q 130 118 96 106 Z"
-        fill="url(#skinBase)"
-      />
-      {/* Subtle knuckle & tendon shading */}
-      <path
-        d="M 104 78 Q 122 72 138 78"
-        stroke="#B8744E"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.45"
-      />
-      {/* Index finger pinching crust */}
-      <path
-        d="M 94 76 Q 70 66 54 78 Q 48 87 62 92 L 98 94 Z"
-        fill="url(#skinBase)"
-      />
-      <ellipse
-        cx="60"
-        cy="82"
-        rx="4.8"
-        ry="2.8"
-        transform="rotate(-14 60 82)"
-        fill="#FDE7DA"
-        opacity="0.8"
-      />
-      {/* Middle finger */}
-      <path
-        d="M 104 88 Q 78 86 66 99 Q 64 108 78 110 L 108 104 Z"
-        fill="url(#skinDeep)"
-      />
-      <ellipse
-        cx="72"
-        cy="101"
-        rx="4.2"
-        ry="2.4"
-        transform="rotate(-8 72 101)"
-        fill="#F8DAC8"
-        opacity="0.65"
-      />
-      {/* Ring finger curled naturally */}
-      <path
-        d="M 114 98 Q 92 102 84 114 Q 84 121 96 121 L 118 112 Z"
-        fill="url(#skinDeep)"
-      />
-      {/* Thumb gripping opposite side of crust */}
-      <path
-        d="M 112 96 Q 94 118 76 118 Q 68 114 80 102 L 108 88 Z"
-        fill="url(#skinBase)"
-      />
-      <ellipse
-        cx="80"
-        cy="112"
-        rx="4.4"
-        ry="2.5"
-        transform="rotate(-24 80 112)"
-        fill="#FDE7DA"
-        opacity="0.7"
-      />
-    </motion.svg>
-  );
-}
-
-function SliceAndHand({ reduce, rotated = false }) {
+function SliceAndPhotorealisticHand({ reduce, handSrc, rotated = false }) {
   return (
     <div
       className="pointer-events-none absolute inset-0"
       style={rotated ? { transform: "rotate(180deg)" } : undefined}
     >
+      {/* Selected Pizza Slice (moves together with the hand during Lift & Take Away) */}
       <motion.div
         className="pointer-events-none absolute inset-[5%] overflow-hidden rounded-full"
         animate={
           reduce
             ? undefined
             : {
-                rotate: [0, 360, 360, 358, 370, 374, 360],
-                x: [0, 0, 0, 0, 128, 178, 0],
-                y: [0, 0, 0, 0, -96, -138, 0],
-                scale: [1, 1, 1, 1.03, 1.05, 0.96, 1],
+                rotate: [0, 360, 360, 358, 368, 374, 360],
+                x: [0, 0, 0, 0, 72, 175, 0],
+                y: [0, 0, 0, 0, -56, -140, 0],
+                scale: [1, 1, 1, 1.02, 1.05, 0.97, 1],
                 opacity: [1, 1, 1, 1, 1, 0, 1],
               }
         }
@@ -167,7 +89,35 @@ function SliceAndHand({ reduce, rotated = false }) {
         </div>
       </motion.div>
 
-      <RealisticHand reduce={reduce} />
+      {/* Photorealistic Human Hand (Approach -> Pinch -> Lift -> Take Away) */}
+      <motion.div
+        className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 sm:h-72 sm:w-72"
+        animate={
+          reduce
+            ? { opacity: 0 }
+            : {
+                x: [170, 145, -24, -26, 46, 150, 170],
+                y: [-145, -120, 18, 22, -34, -120, -145],
+                rotate: [-8, -6, 0, -2, 6, 12, -8],
+                scale: [1.02, 1, 0.97, 0.95, 1.02, 0.97, 1.02],
+                opacity: [0, 0, 1, 1, 1, 0, 0],
+              }
+        }
+        transition={{
+          duration: CYCLE_DURATION,
+          times: CYCLE_TIMES,
+          ease: "easeInOut",
+        }}
+      >
+        <Image
+          src={handSrc}
+          alt="Human hand reaching for a pizza slice"
+          fill
+          priority
+          unoptimized
+          className="object-contain drop-shadow-[0_12px_18px_rgba(24,19,16,0.28)]"
+        />
+      </motion.div>
     </div>
   );
 }
@@ -214,7 +164,7 @@ export function HeroPizzaAnimation() {
           />
         ))}
 
-      {/* Cycle-oriented pizza & hand assembly */}
+      {/* Cycle-oriented pizza & photorealistic hand assembly */}
       <div
         key={cycleIndex}
         className="relative h-full w-full"
@@ -248,8 +198,17 @@ export function HeroPizzaAnimation() {
           </div>
         </motion.div>
 
-        <SliceAndHand reduce={reduce} />
-        {current.double && <SliceAndHand reduce={reduce} rotated />}
+        <SliceAndPhotorealisticHand
+          reduce={reduce}
+          handSrc={HAND_ASSETS[current.handIndex]}
+        />
+        {current.double && (
+          <SliceAndPhotorealisticHand
+            reduce={reduce}
+            handSrc={HAND_ASSETS[current.secondHandIndex]}
+            rotated
+          />
+        )}
       </div>
     </div>
   );
