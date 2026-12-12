@@ -4,8 +4,8 @@ Modern, responsive web application for **P For Pizza (PFP) — Pizza Ordering & 
 
 ## Live & Repository Links
 - **Live Website:** `<ADD_YOUR_DEPLOYED_CLIENT_URL>`
-- **Client Repository:** `<ADD_YOUR_CLIENT_GITHUB_REPO_URL>`
-- **Server Repository:** `<ADD_YOUR_SERVER_GITHUB_REPO_URL>`
+- **Client Repository:** https://github.com/junayedhasan302/Assignment-09-client
+- **Server Repository:** https://github.com/junayedhasan302/Assignment-09-server
 
 ## Features
 - **Public Website:** Hero banner with interactive Framer Motion animations, Featured Menu Items, 6 Pizza Categories, Why Choose P For Pizza, How It Works, Browse Menu (`/menu`) with search, category/location filtering, price sorting, and pagination.
