@@ -20,7 +20,7 @@ import { useAuth } from "@/components/providers/AppProviders";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { CUSTOMER_NAV_ITEMS } from "@/lib/dashboard-nav";
-import { StatCard } from "@/components/dashboard/StatCard";
+import { StatCard, SimpleBarChart } from "@/components/dashboard/StatCard";
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -116,6 +116,16 @@ function CustomerDashboardContent() {
               accentClass="bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
             />
           </div>
+
+          <SimpleBarChart
+            title="Order Status Overview"
+            data={[
+              { label: "Pending", value: stats?.pendingOrders ?? 0, color: "bg-amber-500" },
+              { label: "Accepted", value: stats?.acceptedOrders ?? 0, color: "bg-emerald-500" },
+              { label: "Rejected", value: stats?.rejectedOrders ?? 0, color: "bg-red-500" },
+              { label: "Cancelled", value: stats?.cancelledOrders ?? 0, color: "bg-muted-foreground" },
+            ]}
+          />
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
