@@ -81,6 +81,13 @@ export function HeroPizzaAnimation() {
 
   const baseAngles = [45, 90, 135, 180, 225, 270, 315];
 
+  // Synchronized 7.6s cycle:
+  // 0.00 -> 0.36: Whole 8-slice pizza rotates 0 -> 360 deg
+  // 0.36 -> 0.86: Pizza pauses while hand enters, grabs slice 0, and lifts it away
+  // 0.86 -> 1.00: Slice resets smoothly and pizza resumes rotating
+  const cycleDuration = 7.6;
+  const cycleTimes = [0, 0.36, 0.50, 0.60, 0.84, 0.94, 1];
+
   return (
     <div className="relative mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-[#FFE8CC] via-[#FFF4E5] to-[#FBD5AF] p-4 shadow-xl dark:from-[#26170F] dark:via-[#1F140E] dark:to-[#2D1A10]">
       {/* Warm Oven Glow */}
@@ -98,48 +105,52 @@ export function HeroPizzaAnimation() {
           <circle cx="200" cy="204" r="184" fill="#8C4E27" opacity="0.22" />
           <circle cx="200" cy="200" r="178" fill="#A66233" opacity="0.16" />
 
-          {/* Continuously Rotating Pizza */}
+          {/* Pizza Base (rotates smoothly, pauses for slice pickup, then resumes) */}
           <motion.g
             style={{ originX: "200px", originY: "200px" }}
-            animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+            animate={
+              shouldReduceMotion
+                ? undefined
+                : { rotate: [0, 360, 360, 360, 360, 360, 360] }
+            }
             transition={{
               repeat: Infinity,
-              duration: 28,
-              ease: "linear",
+              duration: cycleDuration,
+              times: cycleTimes,
+              ease: "easeInOut",
             }}
           >
-            {/* Empty pan spot underneath the removable slice */}
+            {/* Pan spot underneath the removable slice */}
             <path
               d="M 200 200 L 200 36 A 164 164 0 0 1 316 84 Z"
               fill="#6B3A1E"
-              opacity="0.16"
+              opacity="0.18"
             />
             {baseAngles.map((angle) => (
               <PizzaSliceDetails key={angle} angle={angle} />
             ))}
           </motion.g>
 
-          {/* Animated Top-Right Slice + Natural Reaching Hand */}
+          {/* Top-Right Slice (rotates with pizza, then gets lifted out by the hand) */}
           <motion.g
+            style={{ originX: "200px", originY: "200px" }}
             animate={
               shouldReduceMotion
                 ? undefined
                 : {
-                    x: [0, 0, 0, 145, 195, 195],
-                    y: [0, 0, 0, -110, -155, -155],
-                    rotate: [0, 0, -3, 10, 14, 14],
-                    scale: [1, 1, 1.04, 1.05, 0.96, 0.96],
-                    opacity: [1, 1, 1, 1, 0, 0],
+                    rotate: [0, 360, 360, 357, 370, 374, 360],
+                    x: [0, 0, 0, 0, 145, 195, 0],
+                    y: [0, 0, 0, 0, -110, -155, 0],
+                    scale: [1, 1, 1, 1.04, 1.05, 0.96, 1],
+                    opacity: [1, 1, 1, 1, 1, 0, 1],
                   }
             }
             transition={{
               repeat: Infinity,
-              duration: 6.4,
-              times: [0, 0.3, 0.45, 0.78, 0.92, 1],
+              duration: cycleDuration,
+              times: cycleTimes,
               ease: "easeInOut",
-              repeatDelay: 0.8,
             }}
-            style={{ originX: "255px", originY: "130px" }}
           >
             <PizzaSliceDetails angle={0} />
           </motion.g>
@@ -150,18 +161,17 @@ export function HeroPizzaAnimation() {
               shouldReduceMotion
                 ? { opacity: 0 }
                 : {
-                    x: [210, 18, 12, 157, 210, 210],
-                    y: [-165, -12, -10, -120, -165, -165],
-                    rotate: [-8, 0, -2, 8, 12, 12],
-                    opacity: [0, 1, 1, 1, 0, 0],
+                    x: [215, 215, 18, 12, 157, 215, 215],
+                    y: [-170, -170, -12, -10, -120, -170, -170],
+                    rotate: [-8, -8, 0, -2, 8, 12, -8],
+                    opacity: [0, 0, 1, 1, 1, 0, 0],
                   }
             }
             transition={{
               repeat: Infinity,
-              duration: 6.4,
-              times: [0, 0.3, 0.45, 0.78, 0.92, 1],
+              duration: cycleDuration,
+              times: cycleTimes,
               ease: "easeInOut",
-              repeatDelay: 0.8,
             }}
           >
             {/* Forearm & Cuff */}
