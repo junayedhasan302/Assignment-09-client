@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { UserAvatar } from "@/components/ui/user-avatar";
 
 function getNavForRole(role) {
   if (role === "admin") return ADMIN_NAV_ITEMS;
@@ -79,7 +80,20 @@ function ProfileForm({ user, token, refreshAuth }) {
   return (
     <Card className="max-w-xl">
       <CardHeader>
-        <CardTitle>Account Information</CardTitle>
+        <div className="flex items-center gap-3">
+          <UserAvatar
+            src={image}
+            name={name || user?.name || "User"}
+            className="h-12 w-12"
+            iconClassName="h-6 w-6"
+          />
+          <div>
+            <CardTitle>Account Information</CardTitle>
+            <p className="text-xs text-muted-foreground capitalize">
+              {user?.role || "member"} account
+            </p>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSave} className="space-y-4">

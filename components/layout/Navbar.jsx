@@ -2,20 +2,19 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   LogOut,
   Menu,
   Settings,
-  User,
   X,
   ChevronDown,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/components/providers/AppProviders";
 import { cn } from "@/lib/utils";
 
@@ -117,20 +116,12 @@ export function Navbar() {
                 onClick={() => setDropdownOpen((prev) => !prev)}
                 className="flex items-center gap-2 rounded-xl border border-border bg-card px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-muted cursor-pointer"
               >
-                {user.image ? (
-                  <Image
-                    src={user.image}
-                    alt={user.name || "User"}
-                    width={28}
-                    height={28}
-                    unoptimized
-                    className="h-7 w-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-primary">
-                    <User className="h-4 w-4" />
-                  </span>
-                )}
+                <UserAvatar
+                  src={user.image}
+                  name={user.name || "User"}
+                  className="h-7 w-7"
+                  iconClassName="h-4 w-4"
+                />
                 <span className="max-w-[120px] truncate">{user.name}</span>
                 <ChevronDown className="h-4 w-4 text-muted-foreground" />
               </button>
