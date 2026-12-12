@@ -9,6 +9,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { prepareImageForUpload } from "@/lib/image-compress";
 import { PIZZA_CATEGORIES } from "@/lib/constants";
 import { useAuth } from "@/components/providers/AppProviders";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -60,8 +61,9 @@ function AddMenuItemContent() {
 
     setUploading(true);
     try {
+      const readyFile = await prepareImageForUpload(file);
       const formData = new FormData();
-      formData.append("image", file);
+      formData.append("image", readyFile);
       const res = await apiFetch("/upload/image", {
         method: "POST",
         token,
