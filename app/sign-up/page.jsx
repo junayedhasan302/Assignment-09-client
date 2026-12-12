@@ -97,7 +97,10 @@ export default function SignUpPage() {
 
       if (error) {
         sessionStorage.removeItem("pfp_pending_signup");
-        toast.error(error.message || "Registration failed.");
+        console.error("[PFP SignUp Error]", error);
+        toast.error(
+          error?.message || error?.statusText || "Registration failed."
+        );
         return;
       }
 
