@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -138,9 +139,13 @@ export default function HomePage() {
             className="relative"
           >
             <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=85"
                 alt="Freshly baked artisan pizza"
+                width={1200}
+                height={900}
+                priority
+                unoptimized
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>

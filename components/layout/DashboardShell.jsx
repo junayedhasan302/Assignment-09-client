@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, User } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,9 +36,12 @@ export function DashboardShell({ title, subtitle, navItems, user, children }) {
         {/* User summary */}
         <div className="mb-6 flex items-center gap-3 border-b border-border pb-4">
           {user?.image ? (
-            <img
+            <Image
               src={user.image}
               alt={user.name || "User"}
+              width={40}
+              height={40}
+              unoptimized
               className="h-10 w-10 rounded-full object-cover"
             />
           ) : (

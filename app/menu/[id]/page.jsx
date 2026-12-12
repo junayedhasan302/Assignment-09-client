@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -62,23 +63,23 @@ export default function MenuItemDetailsPage() {
 
   useEffect(() => {
     let active = true;
-    async function loadItem() {
-      setLoading(true);
-      setError("");
+    (async () => {
       try {
-        const res = await apiFetch(`/menu/${id}`);
-        if (active) setItem(res.item);
+        const res = await apiFetch(`/menu/${id}`, { token });
+        if (active) {
+          setItem(res.item);
+          setError("");
+        }
       } catch (err) {
         if (active) setError(err.message || "Menu item could not be loaded.");
       } finally {
         if (active) setLoading(false);
       }
-    }
-    if (id) loadItem();
+    })();
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, token]);
 
   async function onSubmitOrder(values) {
     if (!user || !token) {
@@ -167,9 +168,12 @@ export default function MenuItemDetailsPage() {
         {/* Image Gallery */}
         <div className="space-y-3">
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <img
+            <Image
               src={images[selectedImage] || images[0]}
               alt={item.itemName}
+              width={1000}
+              height={750}
+              unoptimized
               className="aspect-[4/3] w-full object-cover"
             />
           </div>
@@ -186,9 +190,12 @@ export default function MenuItemDetailsPage() {
                       : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <img
+                  <Image
                     src={img}
                     alt={`${item.itemName} ${idx + 1}`}
+                    width={240}
+                    height={240}
+                    unoptimized
                     className="aspect-square w-full object-cover"
                   />
                 </button>

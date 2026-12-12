@@ -39,7 +39,10 @@ function ManageUsersContent() {
   }, [token, search, roleFilter]);
 
   useEffect(() => {
-    loadUsers();
+    const timer = setTimeout(() => {
+      loadUsers();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadUsers]);
 
   async function handleToggleBlock(targetUser) {

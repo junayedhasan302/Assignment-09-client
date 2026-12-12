@@ -35,7 +35,10 @@ function VendorOrdersContent() {
   }, [token]);
 
   useEffect(() => {
-    loadOrders();
+    const timer = setTimeout(() => {
+      loadOrders();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadOrders]);
 
   async function handleDecision(orderId, decision) {

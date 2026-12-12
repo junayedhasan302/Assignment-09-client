@@ -23,8 +23,7 @@ function getNavForRole(role) {
   return CUSTOMER_NAV_ITEMS;
 }
 
-function ProfileSettingsContent() {
-  const { user, token, refreshAuth } = useAuth();
+function ProfileForm({ user, token, refreshAuth }) {
   const [name, setName] = useState(user?.name || "");
   const [image, setImage] = useState(user?.image || "");
   const [businessName, setBusinessName] = useState(user?.businessName || "");
@@ -76,82 +75,95 @@ function ProfileSettingsContent() {
   }
 
   return (
+    <Card className="max-w-xl">
+      <CardHeader>
+        <CardTitle>Account Information</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="name">Full Name</Label>
+            <Input
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email (Read-Only)</Label>
+            <Input id="email" value={user?.email || ""} disabled />
+          </div>
+
+          {user?.role === "vendor" && (
+            <div className="space-y-1.5">
+              <Label htmlFor="businessName">Restaurant / Business Name</Label>
+              <Input
+                id="businessName"
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="image">Profile Image URL</Label>
+            <div className="flex gap-2">
+              <Input
+                id="image"
+                type="url"
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+                placeholder="https://i.ibb.co/..."
+              />
+              <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-muted px-3 text-xs font-semibold hover:bg-muted/80">
+                {uploading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ImagePlus className="h-4 w-4" />
+                )}
+                Upload
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  onChange={handleAvatarUpload}
+                />
+              </label>
+            </div>
+          </div>
+
+          <Button type="submit" disabled={saving || uploading}>
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            Save Changes
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ProfileSettingsContent() {
+  const { user, token, refreshAuth } = useAuth();
+
+  return (
     <DashboardShell
       title="Profile Settings"
       subtitle="Update your personal details and profile picture."
       navItems={getNavForRole(user?.role)}
       user={user}
     >
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>Account Information</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSave} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="name">Full Name</Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email (Read-Only)</Label>
-              <Input id="email" value={user?.email || ""} disabled />
-            </div>
-
-            {user?.role === "vendor" && (
-              <div className="space-y-1.5">
-                <Label htmlFor="businessName">Restaurant / Business Name</Label>
-                <Input
-                  id="businessName"
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="image">Profile Image URL</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="image"
-                  type="url"
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  placeholder="https://i.ibb.co/..."
-                />
-                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-muted px-3 text-xs font-semibold hover:bg-muted/80">
-                  {uploading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <ImagePlus className="h-4 w-4" />
-                  )}
-                  Upload
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    className="hidden"
-                    onChange={handleAvatarUpload}
-                  />
-                </label>
-              </div>
-            </div>
-
-            <Button type="submit" disabled={saving || uploading}>
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              Save Changes
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      <ProfileForm
+        key={`${user?._id || "anon"}-${user?.updatedAt || ""}`}
+        user={user}
+        token={token}
+        refreshAuth={refreshAuth}
+      />
     </DashboardShell>
   );
 }

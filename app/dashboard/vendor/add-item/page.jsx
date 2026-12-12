@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -211,9 +212,12 @@ function AddMenuItemContent() {
                       key={idx}
                       className="group relative overflow-hidden rounded-xl border border-border"
                     >
-                      <img
+                      <Image
                         src={url}
                         alt={`Uploaded ${idx + 1}`}
+                        width={160}
+                        height={160}
+                        unoptimized
                         className="aspect-square w-full object-cover"
                       />
                       <button

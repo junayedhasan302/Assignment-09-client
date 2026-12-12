@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { toast } from "sonner";
 import {
   Edit,
@@ -47,7 +48,10 @@ function MyMenuItemsContent() {
   }, [token]);
 
   useEffect(() => {
-    loadItems();
+    const timer = setTimeout(() => {
+      loadItems();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadItems]);
 
   async function handleToggleAvailability(item) {
@@ -147,9 +151,12 @@ function MyMenuItemsContent() {
               <Card key={item._id}>
                 <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-4">
-                    <img
+                    <Image
                       src={item.images?.[0]}
                       alt={item.itemName}
+                      width={96}
+                      height={80}
+                      unoptimized
                       className="h-20 w-24 shrink-0 rounded-xl object-cover bg-muted"
                     />
                     <div className="space-y-1">

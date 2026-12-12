@@ -91,7 +91,16 @@ export function AppProviders({ children }) {
 
   useEffect(() => {
     if (isPending) return;
-    syncWithBackend(session);
+    let active = true;
+    const timer = setTimeout(() => {
+      if (active) {
+        syncWithBackend(session);
+      }
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [session, isPending, syncWithBackend]);
 
   const refreshAuth = useCallback(async () => {

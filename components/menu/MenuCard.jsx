@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Store, Sparkles } from "lucide-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,10 +16,12 @@ export function MenuCard({ item }) {
   return (
     <Card className="group flex h-full flex-col overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-        <img
+        <Image
           src={imageUrl}
           alt={item.itemName}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          fill
+          unoptimized
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <Badge className="bg-background/90 text-foreground backdrop-blur-sm">

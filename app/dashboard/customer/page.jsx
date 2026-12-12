@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { toast } from "sonner";
 import {
   Ban,
@@ -52,7 +53,10 @@ function CustomerDashboardContent() {
   }, [token]);
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadData]);
 
   async function handleCancelOrder(orderId) {
@@ -141,12 +145,15 @@ function CustomerDashboardContent() {
                     <Card key={order._id}>
                       <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-4">
-                          <img
+                          <Image
                             src={
                               order.item?.images?.[0] ||
                               "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80"
                             }
                             alt={order.item?.itemName || "Pizza"}
+                            width={96}
+                            height={80}
+                            unoptimized
                             className="h-20 w-24 shrink-0 rounded-xl object-cover bg-muted"
                           />
                           <div className="space-y-1">

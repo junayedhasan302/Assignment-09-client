@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 import { Check, Power, Search, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -39,7 +40,10 @@ function ManageMenuContent() {
   }, [token, search, statusFilter]);
 
   useEffect(() => {
-    loadItems();
+    const timer = setTimeout(() => {
+      loadItems();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadItems]);
 
   async function handleStatusChange(itemId, status) {
@@ -120,9 +124,12 @@ function ManageMenuContent() {
               <Card key={item._id}>
                 <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-4">
-                    <img
+                    <Image
                       src={item.images?.[0]}
                       alt={item.itemName}
+                      width={80}
+                      height={64}
+                      unoptimized
                       className="h-16 w-20 shrink-0 rounded-xl object-cover bg-muted"
                     />
                     <div className="space-y-1">

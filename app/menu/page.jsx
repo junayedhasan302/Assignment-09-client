@@ -51,7 +51,10 @@ function BrowseMenuContent() {
   }, [search, category, location, sort, page]);
 
   useEffect(() => {
-    fetchMenu();
+    const timer = setTimeout(() => {
+      fetchMenu();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchMenu]);
 
   function handleSearchSubmit(e) {

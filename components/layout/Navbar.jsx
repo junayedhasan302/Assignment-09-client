@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -41,10 +42,10 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
+  const closeMenus = () => {
     setMobileOpen(false);
     setDropdownOpen(false);
-  }, [pathname]);
+  };
 
   const dashboardHref = user ? getDashboardHref(user.role) : "/dashboard/customer";
 
@@ -117,9 +118,12 @@ export function Navbar() {
                 className="flex items-center gap-2 rounded-xl border border-border bg-card px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-muted cursor-pointer"
               >
                 {user.image ? (
-                  <img
+                  <Image
                     src={user.image}
                     alt={user.name || "User"}
+                    width={28}
+                    height={28}
+                    unoptimized
                     className="h-7 w-7 rounded-full object-cover"
                   />
                 ) : (
@@ -141,6 +145,7 @@ export function Navbar() {
                   </div>
                   <Link
                     href={dashboardHref}
+                    onClick={closeMenus}
                     className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-muted"
                   >
                     <LayoutDashboard className="h-4 w-4 text-primary" />
@@ -148,6 +153,7 @@ export function Navbar() {
                   </Link>
                   <Link
                     href="/dashboard/profile"
+                    onClick={closeMenus}
                     className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-muted"
                   >
                     <Settings className="h-4 w-4 text-accent" />
