@@ -19,7 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingPizza } from "@/components/ui/LoadingPizza";
 import { MenuCard } from "@/components/menu/MenuCard";
+import { HeroPizzaAnimation } from "@/components/hero/HeroPizzaAnimation";
 
 const CATEGORY_ICONS = [
   "🍕",
@@ -34,7 +36,7 @@ const WHY_CHOOSE = [
   {
     icon: Flame,
     title: "Wood-Fired Quality",
-    desc: "Every pizzeria on PizzaHub is reviewed by our team before their menu goes live.",
+    desc: "Every pizzeria on P For Pizza is reviewed by our team before their menu goes live.",
   },
   {
     icon: Truck,
@@ -96,26 +98,27 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-amber-50 via-background to-red-50 dark:from-[#1d120e] dark:via-background dark:to-[#1a0f0c]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-[#FFF4E5] via-[#FFE9CE] to-[#FAD8B4] dark:from-[#1D120B] dark:via-[#140D09] dark:to-[#24160D]">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
             className="space-y-6"
           >
-            <Badge variant="accent" className="px-3 py-1 text-xs">
+            <Badge variant="accent" className="px-3.5 py-1 text-xs">
               <Sparkles className="h-3.5 w-3.5" />
-              Hot, Fresh &amp; Handcrafted
+              Hot, Fresh &amp; Handcrafted • PFP
             </Badge>
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Artisan Pizzas,{" "}
+            <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              Freshly Baked Slices,{" "}
               <span className="text-primary">Delivered</span> Straight to Your
               Table
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Discover top-rated local pizzerias, customize your delivery
-              schedule, and track every slice from oven to doorstep on PizzaHub.
+              schedule, and track every slice from oven to doorstep on P For
+              Pizza.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/menu">
@@ -138,17 +141,7 @@ export default function HomePage() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="relative"
           >
-            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
-              <Image
-                src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=85"
-                alt="Freshly baked artisan pizza"
-                width={1200}
-                height={900}
-                priority
-                unoptimized
-                className="aspect-[4/3] w-full object-cover"
-              />
-            </div>
+            <HeroPizzaAnimation />
           </motion.div>
         </div>
       </section>
@@ -158,7 +151,7 @@ export default function HomePage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <Badge className="mb-2">Chef&apos;s Selection</Badge>
-            <h2 className="text-3xl font-extrabold tracking-tight">
+            <h2 className="font-display text-3xl font-bold tracking-tight">
               Featured Menu Items
             </h2>
             <p className="mt-1 text-muted-foreground">
@@ -174,17 +167,20 @@ export default function HomePage() {
         </div>
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <Card key={idx} className="overflow-hidden">
-                <Skeleton className="aspect-[16/10] w-full rounded-none" />
-                <div className="space-y-3 p-5">
-                  <Skeleton className="h-5 w-2/3" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
-              </Card>
-            ))}
+          <div className="space-y-6">
+            <LoadingPizza label="Loading featured pizzas..." size={76} />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <Card key={idx} className="overflow-hidden">
+                  <Skeleton className="aspect-[16/10] w-full rounded-none" />
+                  <div className="space-y-3 p-5">
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                </Card>
+              ))}
+            </div>
           </div>
         ) : featured.length === 0 ? (
           <Card className="p-10 text-center">
@@ -208,7 +204,7 @@ export default function HomePage() {
       <section className="border-y border-border bg-muted/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight">
+            <h2 className="font-display text-3xl font-bold tracking-tight">
               Explore Pizza Categories
             </h2>
             <p className="mt-2 text-muted-foreground">
@@ -244,11 +240,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Choose PizzaHub */}
+      {/* Why Choose P For Pizza */}
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight">
-            Why Choose PizzaHub?
+          <h2 className="font-display text-3xl font-bold tracking-tight">
+            Why Choose P For Pizza?
           </h2>
           <p className="mt-2 text-muted-foreground">
             Built for pizza lovers and independent pizzerias alike.
@@ -273,12 +269,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How PizzaHub Works */}
+      {/* How P For Pizza Works */}
       <section className="border-t border-border bg-card py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight">
-              How PizzaHub Works
+            <h2 className="font-display text-3xl font-bold tracking-tight">
+              How P For Pizza Works
             </h2>
             <p className="mt-2 text-muted-foreground">
               Three simple steps from craving to delivery.

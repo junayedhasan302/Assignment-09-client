@@ -25,9 +25,9 @@ export default function PaymentSuccessPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
             <CheckCircle2 className="h-9 w-9" />
           </div>
-          <h1 className="text-2xl font-extrabold">Payment Completed!</h1>
+          <h1 className="font-display text-2xl font-bold">Payment Completed!</h1>
           <p className="text-sm text-muted-foreground">
-            Thank you for upgrading to PizzaHub Vendor Premium. Your account is
+            Thank you for upgrading to P For Pizza Vendor Premium. Your account is
             activated automatically as soon as Stripe&apos;s verified webhook is
             confirmed.
           </p>

@@ -8,12 +8,12 @@ export default function NotFound() {
       <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary">
         <Pizza className="h-10 w-10" />
       </div>
-      <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+      <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
         404 — Slice Not Found
       </h1>
       <p className="mt-3 max-w-md text-muted-foreground">
-        Looks like this page got eaten before it reached the table. Let&apos;s
-        head back to the menu!
+        Looks like this slice got eaten before it reached the table. Let&apos;s
+        head back to the P For Pizza menu!
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href="/">

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingPizza } from "@/components/ui/LoadingPizza";
 import { MenuCard } from "@/components/menu/MenuCard";
 
 function BrowseMenuContent() {
@@ -80,8 +81,8 @@ function BrowseMenuContent() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Browse Pizza Menu
+        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          Browse P For Pizza Menu
         </h1>
         <p className="mt-1 text-muted-foreground">
           Explore {total} approved &amp; active items from verified vendors.
@@ -174,17 +175,20 @@ function BrowseMenuContent() {
 
       {/* Results */}
       {loading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <Card key={idx} className="overflow-hidden">
-              <Skeleton className="aspect-[16/10] w-full rounded-none" />
-              <div className="space-y-3 p-5">
-                <Skeleton className="h-5 w-2/3" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            </Card>
-          ))}
+        <div className="space-y-6">
+          <LoadingPizza label="Slicing up the menu..." size={76} />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <Card key={idx} className="overflow-hidden">
+                <Skeleton className="aspect-[16/10] w-full rounded-none" />
+                <div className="space-y-3 p-5">
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              </Card>
+            ))}
+          </div>
         </div>
       ) : items.length === 0 ? (
         <Card className="p-12 text-center">

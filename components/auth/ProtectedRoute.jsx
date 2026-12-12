@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { useAuth } from "@/components/providers/AppProviders";
+import { LoadingPizza } from "@/components/ui/LoadingPizza";
 
 function getRoleDashboard(role) {
   if (role === "admin") return "/dashboard/admin";
@@ -32,10 +32,7 @@ export function ProtectedRoute({ allowedRoles, children }) {
   if (loading || !user || (allowedRoles && !allowedRoles.includes(user.role))) {
     return (
       <div className="flex flex-1 items-center justify-center py-24">
-        <div className="flex flex-col items-center gap-3 text-muted-foreground">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm font-medium">Verifying your session...</p>
-        </div>
+        <LoadingPizza label="Verifying your PFP session..." />
       </div>
     );
   }

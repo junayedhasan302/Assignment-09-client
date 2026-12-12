@@ -48,7 +48,7 @@ export function AppProviders({ children }) {
 
       let pendingMeta = {};
       if (typeof window !== "undefined") {
-        const raw = sessionStorage.getItem("pizzahub_pending_signup");
+        const raw = sessionStorage.getItem("pfp_pending_signup");
         if (raw) {
           try {
             pendingMeta = JSON.parse(raw);
@@ -70,7 +70,7 @@ export function AppProviders({ children }) {
       });
 
       if (typeof window !== "undefined") {
-        sessionStorage.removeItem("pizzahub_pending_signup");
+        sessionStorage.removeItem("pfp_pending_signup");
       }
 
       setToken(jwt);

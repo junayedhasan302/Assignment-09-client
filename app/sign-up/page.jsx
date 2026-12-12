@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Pizza, Store, User } from "lucide-react";
+import { Loader2, Store, User } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,7 @@ export default function SignUpPage() {
     setSubmitting(true);
     try {
       sessionStorage.setItem(
-        "pizzahub_pending_signup",
+        "pfp_pending_signup",
         JSON.stringify({
           role: values.role,
           businessName: values.role === "vendor" ? values.businessName || "" : "",
@@ -96,13 +96,13 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        sessionStorage.removeItem("pizzahub_pending_signup");
+        sessionStorage.removeItem("pfp_pending_signup");
         toast.error(error.message || "Registration failed.");
         return;
       }
 
       const syncedUser = await refreshAuth();
-      toast.success("Welcome to PizzaHub! Your account is ready.");
+      toast.success("Welcome to P For Pizza! Your account is ready.");
       router.push(getRoleRedirect(syncedUser?.role || values.role));
     } catch (err) {
       toast.error(err.message || "Something went wrong during registration.");
@@ -114,7 +114,7 @@ export default function SignUpPage() {
   async function handleGoogleSignUp() {
     try {
       sessionStorage.setItem(
-        "pizzahub_pending_signup",
+        "pfp_pending_signup",
         JSON.stringify({
           role: selectedRole,
           businessName: selectedRole === "vendor" ? watch("businessName") || "" : "",
@@ -133,10 +133,12 @@ export default function SignUpPage() {
     <div className="flex flex-1 items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-white">
-            <Pizza className="h-6 w-6" />
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F47B20] to-[#C94B16] font-display text-sm font-bold text-white shadow-sm">
+            PFP
           </div>
-          <CardTitle className="text-2xl">Create your PizzaHub account</CardTitle>
+          <CardTitle className="font-display text-2xl">
+            Create your P For Pizza account
+          </CardTitle>
           <CardDescription>
             Join as a customer to order fresh pizza or as a vendor to list your menu.
           </CardDescription>

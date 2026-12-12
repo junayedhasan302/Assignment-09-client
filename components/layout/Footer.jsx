@@ -60,8 +60,8 @@ export function Footer() {
           <div className="space-y-3 md:col-span-1">
             <Logo />
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Handcrafted pizzas from verified local pizzerias, delivered hot to
-              your door.
+              Wood-fired, freshly baked pizzas from verified local kitchens,
+              delivered hot to your table by P For Pizza.
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary" />
-                <span>support@pizzahub.example.com</span>
+                <span>support@pforpizza.example.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-primary" />
@@ -153,7 +153,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} PizzaHub. All rights reserved.
+          © {new Date().getFullYear()} P For Pizza (PFP). All rights reserved.
         </div>
       </div>
     </footer>

@@ -28,7 +28,7 @@ export function MenuCard({ item }) {
             {item.category}
           </Badge>
           {isPremium && (
-            <Badge className="border-amber-300 bg-amber-500 text-white">
+            <Badge className="border-[#D9A441] bg-[#D9A441] text-[#2D180E]">
               <Sparkles className="h-3 w-3" />
               Featured
             </Badge>

@@ -1,6 +1,6 @@
-# PizzaHub — Next.js Frontend Client
+# P For Pizza (PFP) — Next.js Frontend Client
 
-Modern, responsive web application for **PizzaHub — Pizza Ordering & Delivery Platform**, built with Next.js App Router, JavaScript, Tailwind CSS v4, ShadCN-style UI components, Framer Motion, Lucide Icons, React Hook Form, Zod, Sonner, and Better Auth.
+Modern, responsive web application for **P For Pizza (PFP) — Pizza Ordering & Delivery Platform**, built with Next.js App Router, JavaScript, Tailwind CSS v4, ShadCN-style UI components, Framer Motion, Lucide Icons, React Hook Form, Zod, Sonner, and Better Auth.
 
 ## Features
 - **Public Website:** Hero banner, Featured Menu Items, 6 Pizza Categories, Why Choose PizzaHub, How PizzaHub Works, Browse Menu (`/menu`) with search, category/location filtering, price sorting, and pagination, plus Item Details (`/menu/[id]`).

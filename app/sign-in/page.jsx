@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Pizza } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/button";
@@ -104,10 +104,10 @@ function SignInForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-white">
-          <Pizza className="h-6 w-6" />
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F47B20] to-[#C94B16] font-display text-sm font-bold text-white shadow-sm">
+          PFP
         </div>
-        <CardTitle className="text-2xl">Sign in to PizzaHub</CardTitle>
+        <CardTitle className="font-display text-2xl">Sign in to P For Pizza</CardTitle>
         <CardDescription>
           Access your orders, restaurant menu, or admin console.
         </CardDescription>
