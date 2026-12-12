@@ -10,13 +10,10 @@ export function HeroPizzaAnimation() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[430px] items-center justify-center select-none">
-      {/* Subtle soft ambient shadow directly under the pizza (no border/box) */}
-      <div className="pointer-events-none absolute inset-10 rounded-full bg-[#181310]/15 blur-2xl dark:bg-black/45" />
-
-      {/* Rotating 7-slice realistic pizza base */}
+    <div className="relative mx-auto flex aspect-square w-full max-w-[500px] items-center justify-center select-none">
+      {/* Rotating 7-slice realistic pizza base (cropped edge-to-edge, zero plate/shadow) */}
       <motion.div
-        className="relative h-[88%] w-[88%] rounded-full"
+        className="relative h-[90%] w-[90%] overflow-hidden rounded-full"
         animate={
           reduce
             ? undefined
@@ -29,36 +26,33 @@ export function HeroPizzaAnimation() {
           ease: "easeInOut",
         }}
       >
-        {/* Subtle wooden board slot visible when slice is lifted */}
         <div
-          className="absolute inset-[13%] rounded-full bg-[#3A2416]/20 dark:bg-black/40"
-          style={{ clipPath: "polygon(50% 50%, 50% 0%, 100% 0%)" }}
-        />
-
-        {/* 7 base slices */}
-        <Image
-          src="/images/hero-pizza.jpg"
-          alt="Wood-fired artisan pizza"
-          fill
-          priority
-          unoptimized
-          className="rounded-full object-cover shadow-2xl"
+          className="relative h-full w-full overflow-hidden rounded-full"
           style={{
             clipPath:
               "polygon(50% 50%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 50% 0%)",
           }}
-        />
+        >
+          <Image
+            src="/images/hero-pizza.jpg"
+            alt="Wood-fired artisan pizza"
+            fill
+            priority
+            unoptimized
+            className="scale-[1.35] object-cover"
+          />
+        </div>
       </motion.div>
 
-      {/* 8th Slice (synchronized rotation, then lifted away by the hand) */}
+      {/* 8th Slice (synchronized rotation, then lifted cleanly without any plate) */}
       <motion.div
-        className="pointer-events-none absolute h-[88%] w-[88%] rounded-full"
+        className="pointer-events-none absolute h-[90%] w-[90%] overflow-hidden rounded-full"
         animate={
           reduce
             ? undefined
             : {
                 rotate: [0, 360, 360, 358, 370, 374, 360],
-                x: [0, 0, 0, 0, 120, 165, 0],
+                x: [0, 0, 0, 0, 125, 175, 0],
                 y: [0, 0, 0, 0, -95, -135, 0],
                 scale: [1, 1, 1, 1.03, 1.05, 0.96, 1],
                 opacity: [1, 1, 1, 1, 1, 0, 1],
@@ -71,32 +65,36 @@ export function HeroPizzaAnimation() {
           ease: "easeInOut",
         }}
       >
-        <Image
-          src="/images/hero-pizza.jpg"
-          alt=""
-          aria-hidden="true"
-          fill
-          priority
-          unoptimized
-          className="rounded-full object-cover drop-shadow-xl"
+        <div
+          className="relative h-full w-full overflow-hidden rounded-full"
           style={{
             clipPath: "polygon(50% 50%, 50% 0%, 100% 0%)",
           }}
-        />
+        >
+          <Image
+            src="/images/hero-pizza.jpg"
+            alt=""
+            aria-hidden="true"
+            fill
+            priority
+            unoptimized
+            className="scale-[1.35] object-cover"
+          />
+        </div>
       </motion.div>
 
-      {/* Natural Realistic Hand entering from top-right */}
+      {/* Clean anatomical reaching hand entering from top-right */}
       <motion.svg
-        viewBox="0 0 180 180"
-        className="pointer-events-none absolute -right-4 -top-4 h-44 w-44 drop-shadow-xl"
+        viewBox="0 0 200 200"
+        className="pointer-events-none absolute -right-2 -top-2 h-44 w-44"
         aria-hidden="true"
         animate={
           reduce
             ? { opacity: 0 }
             : {
-                x: [140, 140, -18, -22, 98, 145, 145],
-                y: [-120, -120, 18, 20, -75, -115, -115],
-                rotate: [-10, -10, 0, -3, 8, 12, -10],
+                x: [140, 140, -18, -22, 102, 150, 150],
+                y: [-120, -120, 16, 18, -78, -118, -118],
+                rotate: [-8, -8, 0, -2, 8, 12, -8],
                 opacity: [0, 0, 1, 1, 1, 0, 0],
               }
         }
@@ -108,41 +106,41 @@ export function HeroPizzaAnimation() {
         }}
       >
         <defs>
-          <linearGradient id="skinMain" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F5CCB0" />
-            <stop offset="60%" stopColor="#E6AE8A" />
-            <stop offset="100%" stopColor="#CE8E68" />
+          <linearGradient id="handMain" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#F3C7AA" />
+            <stop offset="55%" stopColor="#E3A884" />
+            <stop offset="100%" stopColor="#C98863" />
           </linearGradient>
-          <linearGradient id="skinShadow" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#DF9F78" />
-            <stop offset="100%" stopColor="#BA7953" />
+          <linearGradient id="handShade" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#D99873" />
+            <stop offset="100%" stopColor="#B87650" />
           </linearGradient>
         </defs>
-        {/* Wrist / Forearm */}
+        <path d="M 114 54 L 186 -10 L 210 18 L 136 82 Z" fill="url(#handMain)" />
         <path
-          d="M 102 48 L 166 -12 L 194 18 L 126 76 Z"
-          fill="url(#skinMain)"
+          d="M 76 80 Q 100 54 128 60 Q 144 68 134 92 Q 118 112 88 102 Z"
+          fill="url(#handMain)"
         />
-        {/* Back of hand */}
         <path
-          d="M 68 74 Q 90 50 116 56 Q 134 62 126 84 Q 112 104 82 96 Z"
-          fill="url(#skinMain)"
+          d="M 86 76 Q 64 68 52 78 Q 48 86 60 90 L 90 92 Z"
+          fill="url(#handMain)"
         />
-        {/* Index finger pinching crust */}
-        <path
-          d="M 78 72 Q 58 64 46 74 Q 42 82 54 86 L 82 88 Z"
-          fill="url(#skinMain)"
+        <ellipse
+          cx="58"
+          cy="81"
+          rx="4.2"
+          ry="2.6"
+          transform="rotate(-14 58 81)"
+          fill="#FCE5D7"
+          opacity="0.75"
         />
-        <ellipse cx="52" cy="77" rx="4.5" ry="3" transform="rotate(-15 52 77)" fill="#FCE2D2" opacity="0.7" />
-        {/* Middle finger */}
         <path
-          d="M 88 82 Q 66 78 56 90 Q 54 98 66 100 L 92 96 Z"
-          fill="url(#skinShadow)"
+          d="M 96 86 Q 74 84 64 96 Q 62 104 74 106 L 100 100 Z"
+          fill="url(#handShade)"
         />
-        {/* Thumb */}
         <path
-          d="M 96 90 Q 80 106 66 106 Q 60 102 68 94 L 92 84 Z"
-          fill="url(#skinMain)"
+          d="M 104 96 Q 86 112 72 112 Q 66 108 76 98 L 100 88 Z"
+          fill="url(#handMain)"
         />
       </motion.svg>
     </div>

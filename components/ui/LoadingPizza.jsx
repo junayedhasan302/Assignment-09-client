@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 
-export function LoadingPizza({ label = "Firing up your slice...", size = 80 }) {
+export function LoadingPizza({ label = "Firing up your slice...", size = 84 }) {
   const reduce = useReducedMotion();
 
   return (
@@ -14,7 +14,7 @@ export function LoadingPizza({ label = "Firing up your slice...", size = 80 }) {
     >
       <motion.div
         style={{ width: size, height: size }}
-        className="relative overflow-hidden rounded-full shadow-lg"
+        className="relative overflow-hidden rounded-full"
         animate={reduce ? undefined : { rotate: 360 }}
         transition={{
           repeat: Infinity,
@@ -27,7 +27,7 @@ export function LoadingPizza({ label = "Firing up your slice...", size = 80 }) {
           alt="Loading pizza"
           fill
           unoptimized
-          className="scale-110 rounded-full object-cover"
+          className="scale-[1.35] object-cover"
         />
       </motion.div>
       {label && (

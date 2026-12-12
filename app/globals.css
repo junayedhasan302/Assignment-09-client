@@ -52,7 +52,7 @@
   --color-basil: var(--basil);
   --color-ring: var(--ring);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-display: var(--font-chewy), system-ui, sans-serif;
+  --font-display: var(--font-display), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 

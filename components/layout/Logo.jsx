@@ -6,41 +6,33 @@ export function Logo({ className = "" }) {
       href="/"
       className={`group inline-flex items-center gap-2.5 ${className}`}
     >
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#DF461C] to-[#9F290C] p-1 shadow-md ring-2 ring-[#F59E0B]/40 transition-transform duration-300 group-hover:rotate-6">
-        <svg viewBox="0 0 40 40" className="h-full w-full" aria-hidden="true">
+      <span className="flex h-10 w-10 items-center justify-center transition-transform duration-500 ease-out group-hover:rotate-45 group-hover:scale-110">
+        <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
           <defs>
-            <radialGradient id="crustGrad" cx="50%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#F5C062" />
-              <stop offset="100%" stopColor="#B87324" />
+            <radialGradient id="logoBase" cx="40%" cy="35%" r="70%">
+              <stop offset="0%" stopColor="#F26A36" />
+              <stop offset="100%" stopColor="#C93B14" />
             </radialGradient>
-            <radialGradient id="cheeseGrad" cx="45%" cy="40%" r="65%">
-              <stop offset="0%" stopColor="#FFF7DC" />
-              <stop offset="100%" stopColor="#F7D58B" />
+            <radialGradient id="logoCrust" cx="50%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#F3C167" />
+              <stop offset="100%" stopColor="#BA7727" />
             </radialGradient>
           </defs>
-          <path d="M20 4 L34 31 Q20 36 6 31 Z" fill="url(#crustGrad)" />
-          <path d="M20 7 L31 28 Q20 32 9 28 Z" fill="#C93B17" />
-          <path d="M20 9 L29 27 Q20 30 11 27 Z" fill="url(#cheeseGrad)" />
-          <circle cx="20" cy="18" r="2.6" fill="#A92B12" />
-          <circle cx="15.5" cy="24.5" r="2.2" fill="#A92B12" />
-          <circle cx="24.5" cy="24" r="2.2" fill="#A92B12" />
-          <ellipse
-            cx="20"
-            cy="24.5"
-            rx="2"
-            ry="1"
-            transform="rotate(-22 20 24.5)"
-            fill="#2E6F40"
-          />
+          <circle cx="32" cy="32" r="30" fill="url(#logoBase)" />
+          <circle cx="32" cy="32" r="24" fill="url(#logoCrust)" />
+          <circle cx="32" cy="32" r="20" fill="#D43F18" />
+          <circle cx="32" cy="32" r="18" fill="#FFF3D6" />
+          <circle cx="26" cy="26" r="3.6" fill="#B83014" />
+          <circle cx="38" cy="27" r="3.4" fill="#B83014" />
+          <circle cx="32" cy="38" r="3.8" fill="#B83014" />
+          <ellipse cx="32" cy="24" rx="2.6" ry="1.4" transform="rotate(-25 32 24)" fill="#2E6F40" />
+          <ellipse cx="25" cy="35" rx="2.4" ry="1.3" transform="rotate(30 25 35)" fill="#2E6F40" />
+          <line x1="32" y1="12" x2="32" y2="52" stroke="#C97A2E" strokeWidth="1" opacity="0.35" />
+          <line x1="12" y1="32" x2="52" y2="32" stroke="#C97A2E" strokeWidth="1" opacity="0.35" />
         </svg>
       </span>
-      <span className="flex flex-col leading-none">
-        <span className="pfp-hover-wipe font-display text-2xl tracking-wide">
-          P For Pizza
-        </span>
-        <span className="text-[10px] font-bold tracking-[0.22em] text-muted-foreground uppercase">
-          PFP • Wood-Fired
-        </span>
+      <span className="pfp-hover-wipe font-display text-2xl tracking-wide">
+        P For Pizza
       </span>
     </Link>
   );
