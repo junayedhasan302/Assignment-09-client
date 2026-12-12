@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from "framer-motion";
 
 const SKIN_TONES = [
   { base: "#F7D3BE", shade: "#DFAC8F", nail: "#FCEAE0" },
@@ -18,8 +23,7 @@ const SKIN_TONES = [
 const ENTRY_ANGLES = [25, 210, 75, 310, 140, 260];
 const CYCLE_MS = 7600;
 const CYCLE_DUR = 7.6;
-// 0.00-0.28: Full pizza rotates | 0.28-0.44: Approach | 0.44-0.56: Pinch | 0.56-0.82: Lift & take away | 0.82-1.00: Pop back up from below
-const TIMES = [0, 0.28, 0.44, 0.54, 0.80, 0.90, 1];
+const TIMES = [0, 0.25, 0.42, 0.54, 0.78, 0.90, 1];
 
 const SMOKE_WISPS = [
   { left: "14%", top: "24%", size: "h-5 w-5", delay: 0, dur: 3.6, dx: -10 },
@@ -34,15 +38,15 @@ function ArticulatedPinchingHand({ tone, reduce }) {
   return (
     <motion.svg
       viewBox="0 0 220 220"
-      className="pointer-events-none absolute -right-4 -top-4 h-48 w-48 sm:h-52 sm:w-52"
+      className="pointer-events-none absolute -right-4 -top-4 h-44 w-44 sm:h-48 sm:w-48"
       aria-hidden="true"
       animate={
         reduce
           ? { opacity: 0 }
           : {
-              x: [155, 140, -16, -18, 44, 165, 165],
-              y: [-135, -120, 14, 16, -34, -135, -135],
-              rotate: [-6, -4, 0, -2, 6, 12, 12],
+              x: [145, 130, -14, -16, 48, 150, 150],
+              y: [-125, -110, 14, 16, -42, -130, -130],
+              rotate: [-6, -4, 0, -2, 4, 8, -6],
               opacity: [0, 0, 1, 1, 1, 0, 0],
             }
       }
@@ -74,7 +78,6 @@ function ArticulatedPinchingHand({ tone, reduce }) {
         fill={tone.shade}
       />
 
-      {/* Index Finger: open while approaching -> pinches down onto crust */}
       <motion.g
         style={{ originX: "96px", originY: "74px" }}
         animate={
@@ -96,7 +99,6 @@ function ArticulatedPinchingHand({ tone, reduce }) {
         />
       </motion.g>
 
-      {/* Thumb: open while approaching -> pinches up onto crust */}
       <motion.g
         style={{ originX: "110px", originY: "92px" }}
         animate={
@@ -131,17 +133,72 @@ function DrinkGlass({ drinkColor, accentColor, className = "" }) {
         className="relative flex h-11 w-11 items-center justify-center rounded-full sm:h-12 sm:w-12"
         style={{ background: drinkColor }}
       >
-        {/* Ice cubes */}
         <span className="absolute left-2 top-2 h-3 w-3 rotate-12 rounded-sm bg-white/55" />
         <span className="absolute bottom-2 right-2.5 h-2.5 w-2.5 -rotate-12 rounded-sm bg-white/45" />
-        {/* Citrus/berry garnish */}
         <span
           className="absolute -right-0.5 top-1.5 h-3.5 w-3.5 rounded-full border border-white/60"
           style={{ background: accentColor }}
         />
-        {/* Straw */}
         <span className="h-7 w-1.5 -translate-y-2 translate-x-1 rotate-[28deg] rounded-full bg-white/90" />
       </div>
+    </div>
+  );
+}
+
+function DraggableSlice({ index, onDragStateChange }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  function handleDragStart() {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    onDragStateChange(true);
+  }
+
+  function handleDragEnd() {
+    timerRef.current = setTimeout(() => {
+      animate(x, 0, { type: "spring", stiffness: 180, damping: 22 });
+      animate(y, 0, { type: "spring", stiffness: 180, damping: 22 });
+      onDragStateChange(false);
+    }, 1000);
+  }
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0"
+      style={{ transform: `rotate(${index * 45}deg)` }}
+    >
+      <motion.div
+        drag
+        dragElastic={0.15}
+        dragMomentum={false}
+        style={{
+          x,
+          y,
+          clipPath: "polygon(50% 50%, 50% 0%, 100% 0%)",
+        }}
+        whileDrag={{ scale: 1.08, zIndex: 30 }}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        className="pointer-events-auto relative h-full w-full cursor-grab overflow-hidden rounded-full active:cursor-grabbing"
+        title="Drag a slice!"
+      >
+        <Image
+          src="/images/hero-pizza.jpg"
+          alt={index === 0 ? "Wood-fired artisan pizza" : ""}
+          fill
+          priority
+          unoptimized
+          draggable={false}
+          className="pointer-events-none scale-[1.35] object-cover"
+        />
+      </motion.div>
     </div>
   );
 }
@@ -149,21 +206,22 @@ function DrinkGlass({ drinkColor, accentColor, className = "" }) {
 export function HeroPizzaAnimation() {
   const reduce = useReducedMotion();
   const [cycleIndex, setCycleIndex] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
-    if (reduce) return undefined;
+    if (reduce || isDragging) return undefined;
     const id = setInterval(() => {
       setCycleIndex((prev) => (prev + 1) % ENTRY_ANGLES.length);
     }, CYCLE_MS);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, isDragging]);
 
   const entryAngle = ENTRY_ANGLES[cycleIndex];
   const tone = SKIN_TONES[cycleIndex % SKIN_TONES.length];
 
   return (
     <div className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center select-none">
-      {/* Round Wooden Bistro Table underneath the pizza */}
+      {/* Round Wooden Bistro Table */}
       <div
         aria-hidden="true"
         className="absolute inset-2 rounded-full border-4 border-[#B97B47]/40 bg-gradient-to-br from-[#D8A16B] via-[#BA7B45] to-[#8C5327] dark:border-[#5C3A21]/60 dark:from-[#4A2E1B] dark:via-[#362012] dark:to-[#22130A]"
@@ -181,7 +239,7 @@ export function HeroPizzaAnimation() {
         className="bottom-6 right-4 sm:bottom-8 sm:right-6"
       />
 
-      {/* Theme-aware Smoky Effect (Dark smoke in Light mode, White smoke in Dark mode) */}
+      {/* Theme-aware Smoky Effect */}
       {!reduce &&
         SMOKE_WISPS.map((wisp, idx) => (
           <motion.span
@@ -204,79 +262,36 @@ export function HeroPizzaAnimation() {
           />
         ))}
 
-      {/* Full Rotating Pizza on the Table (stays full maximum time) */}
-      <div
-        key={cycleIndex}
-        className="relative h-[78%] w-[78%]"
-        style={{ transform: `rotate(${entryAngle}deg)` }}
+      {/* Steady rotating full 8-slice interactive pizza */}
+      <motion.div
+        className="relative z-10 h-[78%] w-[78%] rounded-full"
+        animate={reduce || isDragging ? undefined : { rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 28, ease: "linear" }}
       >
-        {/* 7 base slices synchronized with the 8th slice */}
-        <motion.div
-          className="relative h-full w-full overflow-hidden rounded-full"
-          animate={
-            reduce
-              ? undefined
-              : { rotate: [0, 100, 100, 100, 100, 260, 360] }
-          }
-          transition={{ duration: CYCLE_DUR, times: TIMES, ease: "easeInOut" }}
-        >
-          <div
-            className="relative h-full w-full overflow-hidden rounded-full"
-            style={{
-              clipPath: reduce
-                ? undefined
-                : "polygon(50% 50%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 50% 0%)",
-            }}
-          >
-            <Image
-              src="/images/hero-pizza.jpg"
-              alt="Wood-fired artisan pizza on a round table"
-              fill
-              priority
-              unoptimized
-              className="scale-[1.35] object-cover"
-            />
-          </div>
-        </motion.div>
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <DraggableSlice
+            key={idx}
+            index={idx}
+            onDragStateChange={setIsDragging}
+          />
+        ))}
+      </motion.div>
 
-        {/* 8th Slice: stays full -> gets pinched & lifted -> pops back up from below */}
-        {!reduce && (
-          <motion.div
-            className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
-            animate={{
-              rotate: [0, 100, 100, 98, 110, 260, 360],
-              x: [0, 0, 0, 0, 115, 0, 0],
-              y: [0, 0, 0, 0, -90, 18, 0],
-              scale: [1, 1, 1, 1.03, 1.05, 0.35, 1],
-              opacity: [1, 1, 1, 1, 0, 0.4, 1],
-            }}
-            transition={{ duration: CYCLE_DUR, times: TIMES, ease: "easeInOut" }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden rounded-full"
-              style={{ clipPath: "polygon(50% 50%, 50% 0%, 100% 0%)" }}
-            >
-              <Image
-                src="/images/hero-pizza.jpg"
-                alt=""
-                aria-hidden="true"
-                fill
-                priority
-                unoptimized
-                className="scale-[1.35] object-cover"
-              />
-            </div>
-          </motion.div>
-        )}
-
-        {/* Pinching hand timed to the 8th slice at its pause angle (100deg) */}
+      {/* Ambient reaching hands around the table (paused while user drags) */}
+      {!reduce && !isDragging && (
         <div
-          className="pointer-events-none absolute inset-0"
-          style={{ transform: "rotate(100deg)" }}
+          key={cycleIndex}
+          className="pointer-events-none absolute inset-[11%] z-20"
+          style={{ transform: `rotate(${entryAngle}deg)` }}
         >
           <ArticulatedPinchingHand tone={tone} reduce={reduce} />
         </div>
-      </div>
+      )}
+
+      {/* Subtle interactive hint */}
+      <span className="pointer-events-none absolute -bottom-2 rounded-full bg-card/90 px-3 py-1 text-[11px] font-semibold text-muted-foreground shadow-sm border border-border">
+        Drag any slice — snaps back after 1s
+      </span>
     </div>
   );
 }
