@@ -7,7 +7,33 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useTransform,
 } from "framer-motion";
+
+// Slightly irregular hand-cut artisan slice angles (non-symmetrical)
+const ORGANIC_SLICES = [
+  { start: 0, end: 42 },
+  { start: 42, end: 89 },
+  { start: 89, end: 131 },
+  { start: 131, end: 182 },
+  { start: 182, end: 223 },
+  { start: 223, end: 273 },
+  { start: 273, end: 315 },
+  { start: 315, end: 360 },
+];
+
+function wedgeClipPath(startDeg, endDeg) {
+  const pts = ["50% 50%"];
+  const steps = 4;
+  for (let i = 0; i <= steps; i++) {
+    const deg = startDeg + ((endDeg - startDeg) * i) / steps;
+    const rad = ((deg - 90) * Math.PI) / 180;
+    const x = 50 + 72 * Math.cos(rad);
+    const y = 50 + 72 * Math.sin(rad);
+    pts.push(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
+  }
+  return `polygon(${pts.join(", ")})`;
+}
 
 const SKIN_TONES = [
   { base: "#F7D3BE", shade: "#DFAC8F", nail: "#FCEAE0" },
@@ -24,15 +50,6 @@ const ENTRY_ANGLES = [25, 210, 75, 310, 140, 260];
 const CYCLE_MS = 7600;
 const CYCLE_DUR = 7.6;
 const TIMES = [0, 0.25, 0.42, 0.54, 0.78, 0.90, 1];
-
-const SMOKE_WISPS = [
-  { left: "14%", top: "24%", size: "h-5 w-5", delay: 0, dur: 3.6, dx: -10 },
-  { left: "30%", top: "10%", size: "h-6 w-6", delay: 0.6, dur: 4.0, dx: 8 },
-  { left: "68%", top: "11%", size: "h-5 w-5", delay: 1.1, dur: 3.5, dx: 12 },
-  { left: "86%", top: "30%", size: "h-6 w-6", delay: 0.4, dur: 3.8, dx: 10 },
-  { left: "84%", top: "72%", size: "h-5 w-5", delay: 1.5, dur: 3.7, dx: 8 },
-  { left: "18%", top: "76%", size: "h-6 w-6", delay: 0.9, dur: 3.9, dx: -12 },
-];
 
 function ArticulatedPinchingHand({ tone, reduce }) {
   return (
@@ -145,10 +162,82 @@ function DrinkGlass({ drinkColor, accentColor, className = "" }) {
   );
 }
 
-function DraggableSlice({ index, onDragStateChange }) {
+function RealSmokePlumes() {
+  const plumes = [
+    { left: "12%", top: "18%", d: "M24 90 Q8 65 26 42 T18 4", delay: 0, dur: 4.2 },
+    { left: "44%", top: "4%", d: "M22 92 Q36 62 18 38 T28 2", delay: 1.1, dur: 4.8 },
+    { left: "74%", top: "18%", d: "M18 90 Q34 64 16 40 T26 6", delay: 0.5, dur: 4.4 },
+    { left: "20%", top: "58%", d: "M24 90 Q10 64 28 38 T16 6", delay: 1.8, dur: 4.6 },
+    { left: "72%", top: "56%", d: "M20 90 Q34 66 18 40 T26 4", delay: 2.3, dur: 4.5 },
+  ];
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 overflow-visible">
+      {plumes.map((p, i) => (
+        <motion.svg
+          key={i}
+          viewBox="0 0 48 96"
+          className="absolute h-24 w-12 text-stone-800/45 blur-[6px] dark:text-white/45"
+          style={{ left: p.left, top: p.top }}
+          animate={{
+            y: [12, -18, -42],
+            x: [0, i % 2 === 0 ? 10 : -10, i % 2 === 0 ? -6 : 6],
+            scale: [0.85, 1.15, 1.4],
+            opacity: [0, 0.85, 0],
+          }}
+          transition={{
+            repeat: Infinity,
+            duration: p.dur,
+            delay: p.delay,
+            ease: "easeOut",
+          }}
+        >
+          <path
+            d={p.d}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+        </motion.svg>
+      ))}
+    </div>
+  );
+}
+
+function DraggableSlice({ slice, pizzaRotation, onDragStateChange }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const [draggingThis, setDraggingThis] = useState(false);
   const timerRef = useRef(null);
+  const startRef = useRef({ clientX: 0, clientY: 0, baseX: 0, baseY: 0, theta: 0 });
+
+  // Dynamic melted cheese strands stretching from slice origin as you pull it
+  const cheeseOpacity = useTransform(() => {
+    const d = Math.hypot(x.get(), y.get());
+    return d < 6 ? 0 : Math.min(1, d / 24);
+  });
+
+  const midDeg = (slice.start + slice.end) / 2;
+  const midRad = ((midDeg - 90) * Math.PI) / 180;
+  const anchorX = 200 + 58 * Math.cos(midRad);
+  const anchorY = 200 + 58 * Math.sin(midRad);
+
+  const strand1 = useTransform(() => {
+    const dx = x.get();
+    const dy = y.get();
+    return `M 200 200 Q ${(200 + anchorX + dx) / 2 + 8} ${(200 + anchorY + dy) / 2 + 6} ${anchorX + dx} ${anchorY + dy}`;
+  });
+  const strand2 = useTransform(() => {
+    const dx = x.get();
+    const dy = y.get();
+    return `M ${200 + 18 * Math.cos(midRad - 0.35)} ${200 + 18 * Math.sin(midRad - 0.35)} Q ${(200 + anchorX + dx) / 2 - 6} ${(200 + anchorY + dy) / 2 + 10} ${anchorX + dx * 0.92} ${anchorY + dy * 0.92}`;
+  });
+  const strand3 = useTransform(() => {
+    const dx = x.get();
+    const dy = y.get();
+    return `M ${200 + 22 * Math.cos(midRad + 0.35)} ${200 + 22 * Math.sin(midRad + 0.35)} Q ${(200 + anchorX + dx) / 2 + 10} ${(200 + anchorY + dy) / 2 - 4} ${anchorX + dx * 0.88} ${anchorY + dy * 0.88}`;
+  });
 
   useEffect(() => {
     return () => {
@@ -156,42 +245,98 @@ function DraggableSlice({ index, onDragStateChange }) {
     };
   }, []);
 
-  function handleDragStart() {
+  function handlePointerDown(e) {
+    e.preventDefault();
     if (timerRef.current) clearTimeout(timerRef.current);
+
+    setDraggingThis(true);
     onDragStateChange(true);
+
+    startRef.current = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      baseX: x.get(),
+      baseY: y.get(),
+      theta: (pizzaRotation.get() * Math.PI) / 180,
+    };
+
+    function onMove(ev) {
+      const dxScreen = ev.clientX - startRef.current.clientX;
+      const dyScreen = ev.clientY - startRef.current.clientY;
+      const cos = Math.cos(startRef.current.theta);
+      const sin = Math.sin(startRef.current.theta);
+      // Convert screen cursor delta into the pizza's exact rotated local coordinates
+      const localDx = dxScreen * cos + dyScreen * sin;
+      const localDy = -dxScreen * sin + dyScreen * cos;
+      x.set(startRef.current.baseX + localDx);
+      y.set(startRef.current.baseY + localDy);
+    }
+
+    function onUp() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      setDraggingThis(false);
+
+      timerRef.current = setTimeout(() => {
+        animate(x, 0, { type: "spring", stiffness: 170, damping: 22 });
+        animate(y, 0, { type: "spring", stiffness: 170, damping: 22 });
+        onDragStateChange(false);
+      }, 1000);
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   }
 
-  function handleDragEnd() {
-    timerRef.current = setTimeout(() => {
-      animate(x, 0, { type: "spring", stiffness: 180, damping: 22 });
-      animate(y, 0, { type: "spring", stiffness: 180, damping: 22 });
-      onDragStateChange(false);
-    }, 1000);
-  }
+  const clip = wedgeClipPath(slice.start, slice.end);
 
   return (
-    <div
-      className="pointer-events-none absolute inset-0"
-      style={{ transform: `rotate(${index * 45}deg)` }}
-    >
+    <>
+      {/* Stretchy melted mozzarella cheese strings */}
+      <motion.svg
+        viewBox="0 0 400 400"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        style={{ opacity: cheeseOpacity }}
+        aria-hidden="true"
+      >
+        <motion.path
+          d={strand1}
+          fill="none"
+          stroke="#FFE699"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+        <motion.path
+          d={strand2}
+          fill="none"
+          stroke="#FFF3C4"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <motion.path
+          d={strand3}
+          fill="none"
+          stroke="#FCD34D"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </motion.svg>
+
+      {/* Cursor-locked draggable slice */}
       <motion.div
-        drag
-        dragElastic={0.15}
-        dragMomentum={false}
+        onPointerDown={handlePointerDown}
         style={{
           x,
           y,
-          clipPath: "polygon(50% 50%, 50% 0%, 100% 0%)",
+          clipPath: clip,
+          zIndex: draggingThis ? 40 : 10,
+          scale: draggingThis ? 1.07 : 1,
         }}
-        whileDrag={{ scale: 1.08, zIndex: 30 }}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-        className="pointer-events-auto relative h-full w-full cursor-grab overflow-hidden rounded-full active:cursor-grabbing"
-        title="Drag a slice!"
+        className="pointer-events-auto absolute inset-0 cursor-grab touch-none overflow-hidden rounded-full active:cursor-grabbing"
       >
         <Image
           src="/images/hero-pizza.jpg"
-          alt={index === 0 ? "Wood-fired artisan pizza" : ""}
+          alt="Wood-fired artisan pizza slice"
           fill
           priority
           unoptimized
@@ -199,7 +344,7 @@ function DraggableSlice({ index, onDragStateChange }) {
           className="pointer-events-none scale-[1.35] object-cover"
         />
       </motion.div>
-    </div>
+    </>
   );
 }
 
@@ -207,6 +352,20 @@ export function HeroPizzaAnimation() {
   const reduce = useReducedMotion();
   const [cycleIndex, setCycleIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const pizzaRotation = useMotionValue(0);
+
+  // Smooth, faster pizza rotation that pauses cleanly while dragging
+  useEffect(() => {
+    if (reduce || isDragging) return undefined;
+    const current = pizzaRotation.get() % 360;
+    pizzaRotation.set(current);
+    const controls = animate(pizzaRotation, current + 360, {
+      repeat: Infinity,
+      duration: 14,
+      ease: "linear",
+    });
+    return () => controls.stop();
+  }, [reduce, isDragging, pizzaRotation]);
 
   useEffect(() => {
     if (reduce || isDragging) return undefined;
@@ -227,7 +386,7 @@ export function HeroPizzaAnimation() {
         className="absolute inset-2 rounded-full border-4 border-[#B97B47]/40 bg-gradient-to-br from-[#D8A16B] via-[#BA7B45] to-[#8C5327] dark:border-[#5C3A21]/60 dark:from-[#4A2E1B] dark:via-[#362012] dark:to-[#22130A]"
       />
 
-      {/* Cold Drink / Juice Glasses on the table */}
+      {/* Cold Drink / Juice Glasses */}
       <DrinkGlass
         drinkColor="radial-gradient(circle at 35% 35%, #FBBF24, #EA580C)"
         accentColor="#84CC16"
@@ -239,59 +398,42 @@ export function HeroPizzaAnimation() {
         className="bottom-6 right-4 sm:bottom-8 sm:right-6"
       />
 
-      {/* Theme-aware Smoky Effect */}
-      {!reduce &&
-        SMOKE_WISPS.map((wisp, idx) => (
-          <motion.span
-            key={idx}
-            aria-hidden="true"
-            className={`pointer-events-none absolute ${wisp.size} rounded-full bg-stone-800/20 blur-[4px] dark:bg-white/25`}
-            style={{ left: wisp.left, top: wisp.top }}
-            animate={{
-              y: [0, -24, -46],
-              x: [0, wisp.dx, wisp.dx * 1.5],
-              scale: [0.7, 1.35, 1.8],
-              opacity: [0, 0.65, 0],
-            }}
-            transition={{
-              repeat: Infinity,
-              duration: wisp.dur,
-              delay: wisp.delay,
-              ease: "easeOut",
-            }}
-          />
-        ))}
+      {/* Real curling smoke plumes */}
+      {!reduce && <RealSmokePlumes />}
 
-      {/* Steady rotating full 8-slice interactive pizza */}
+      {/* Interactive rotating pizza with organic hand-cut slices */}
       <motion.div
         className="relative z-10 h-[78%] w-[78%] rounded-full"
-        animate={reduce || isDragging ? undefined : { rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 28, ease: "linear" }}
+        style={{ rotate: pizzaRotation }}
       >
-        {Array.from({ length: 8 }).map((_, idx) => (
+        {ORGANIC_SLICES.map((slice, idx) => (
           <DraggableSlice
             key={idx}
-            index={idx}
+            slice={slice}
+            pizzaRotation={pizzaRotation}
             onDragStateChange={setIsDragging}
           />
         ))}
       </motion.div>
 
-      {/* Ambient reaching hands around the table (paused while user drags) */}
+      {/* Ambient reaching hands */}
       {!reduce && !isDragging && (
         <div
           key={cycleIndex}
-          className="pointer-events-none absolute inset-[11%] z-20"
+          className="pointer-events-none absolute inset-[11%] z-30"
           style={{ transform: `rotate(${entryAngle}deg)` }}
         >
           <ArticulatedPinchingHand tone={tone} reduce={reduce} />
         </div>
       )}
 
-      {/* Subtle interactive hint */}
-      <span className="pointer-events-none absolute -bottom-2 rounded-full bg-card/90 px-3 py-1 text-[11px] font-semibold text-muted-foreground shadow-sm border border-border">
-        Drag any slice — snaps back after 1s
-      </span>
+      {/* Playful interactive caption */}
+      <motion.span
+        whileHover={{ scale: 1.05 }}
+        className="absolute -bottom-2 z-30 cursor-default rounded-full border border-border bg-card/95 px-4 py-1.5 text-xs font-semibold text-foreground shadow-sm"
+      >
+        Go ahead, grab a hot cheesy slice 🍕
+      </motion.span>
     </div>
   );
 }
