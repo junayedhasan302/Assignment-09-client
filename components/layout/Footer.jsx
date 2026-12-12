@@ -102,15 +102,15 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary" />
-                <span>support@pforpizza.example.com</span>
+                <span>support@pforpizza.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-primary" />
-                <span>Contact number configurable</span>
+                <span>+880 1700-000000</span>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-primary" />
-                <span>Address configurable</span>
+                <span>Dhaka, Bangladesh</span>
               </li>
             </ul>
           </div>

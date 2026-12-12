@@ -44,7 +44,7 @@ const orderSchema = z.object({
 export default function MenuItemDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { user, token } = useAuth();
+  const { user, token, loading: authLoading } = useAuth();
 
   const [item, setItem] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -67,6 +67,13 @@ export default function MenuItemDetailsPage() {
   });
 
   useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace(`/sign-in?redirect=${encodeURIComponent(`/menu/${id}`)}`);
+    }
+  }, [authLoading, user, router, id]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
     let active = true;
     (async () => {
       try {
@@ -84,7 +91,7 @@ export default function MenuItemDetailsPage() {
     return () => {
       active = false;
     };
-  }, [id, token]);
+  }, [id, token, authLoading, user]);
 
   async function onSubmitOrder(values) {
     if (!user || !token) {
@@ -114,7 +121,7 @@ export default function MenuItemDetailsPage() {
     }
   }
 
-  if (loading) {
+  if (authLoading || !user || loading) {
     return (
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <Skeleton className="mb-6 h-9 w-36 rounded-full" />
