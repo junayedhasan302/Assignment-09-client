@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# PizzaHub — Next.js Frontend Client
 
-## Getting Started
+Modern, responsive web application for **PizzaHub — Pizza Ordering & Delivery Platform**, built with Next.js App Router, JavaScript, Tailwind CSS v4, ShadCN-style UI components, Framer Motion, Lucide Icons, React Hook Form, Zod, Sonner, and Better Auth.
 
-First, run the development server:
+## Features
+- **Public Website:** Hero banner, Featured Menu Items, 6 Pizza Categories, Why Choose PizzaHub, How PizzaHub Works, Browse Menu (`/menu`) with search, category/location filtering, price sorting, and pagination, plus Item Details (`/menu/[id]`).
+- **Authentication:** Better Auth with Email/Password, Google OAuth, JWT plugin (`/api/auth/token`, `/api/auth/jwks`), and role-based routing.
+- **Customer Dashboard (`/dashboard/customer`):** Order stats, My Orders, Order Status Timeline, and pending order cancellation.
+- **Vendor Dashboard (`/dashboard/vendor`):** Overview stats & chart, Add Menu Item with ImgBB upload, My Menu Items (edit, availability toggle, delete), Customer Orders (accept/reject), and Stripe Premium Subscription upgrade.
+- **Admin Dashboard (`/dashboard/admin`):** Platform overview, Manage Users (search, role filter, optional block toggle), Manage Menu Items (approve, reject, deactivate, delete), and read-only Transactions audit log.
+- **Optional Features:** Dark / Light Mode (`next-themes`) and Order Status Timeline.
 
+## Installation & Local Development
 ```bash
+npm install
+cp .env.example .env.local
+# Fill in your MongoDB URI, Better Auth secret, Google OAuth, and API URL
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Variables (`client/.env.example`)
+- `NEXT_PUBLIC_APP_URL` — Frontend URL (default `http://localhost:3000`)
+- `NEXT_PUBLIC_API_URL` — Express API URL (default `http://localhost:5000/api`)
+- `BETTER_AUTH_SECRET` — Secret key for Better Auth (32+ chars)
+- `BETTER_AUTH_URL` — Better Auth base URL
+- `MONGODB_URI` — MongoDB connection URI for Better Auth adapter
+- `MONGODB_DB_NAME` — Database name (`pizzahub`)
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — Google OAuth credentials
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Production Build
+```bash
+npm run build
+npm start
+```
