@@ -205,14 +205,21 @@ function RealSmokePlumes() {
   );
 }
 
-function DraggableSlice({ slice, pizzaRotation, onDragStateChange }) {
+function DraggableSlice({
+  slice,
+  isHandTarget,
+  isUserDragging,
+  reduce,
+  onDragStateChange,
+}) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const [draggingThis, setDraggingThis] = useState(false);
   const timerRef = useRef(null);
   const startRef = useRef({ clientX: 0, clientY: 0, baseX: 0, baseY: 0, theta: 0 });
+  const pizzaRotationRef = useRef(0);
 
-  // Dynamic melted cheese strands stretching from slice origin as you pull it
+  // Dynamic melted cheese strands stretching from slice origin as you or the hand pull it
   const cheeseOpacity = useTransform(() => {
     const d = Math.hypot(x.get(), y.get());
     return d < 6 ? 0 : Math.min(1, d / 24);
@@ -222,6 +229,31 @@ function DraggableSlice({ slice, pizzaRotation, onDragStateChange }) {
   const midRad = ((midDeg - 90) * Math.PI) / 180;
   const anchorX = 200 + 58 * Math.cos(midRad);
   const anchorY = 200 + 58 * Math.sin(midRad);
+
+  // Ambient hand pickup: pull this slice radially outward in lockstep with the pinching hand
+  useEffect(() => {
+    if (reduce || isUserDragging || !isHandTarget) return undefined;
+
+    const pullDist = 115;
+    const pullX = pullDist * Math.cos(midRad);
+    const pullY = pullDist * Math.sin(midRad);
+
+    const ctrlX = animate(x, [0, 0, 0, 0, pullX * 0.45, pullX, 0], {
+      duration: CYCLE_DUR,
+      times: TIMES,
+      ease: "easeInOut",
+    });
+    const ctrlY = animate(y, [0, 0, 0, 0, pullY * 0.45, pullY, 0], {
+      duration: CYCLE_DUR,
+      times: TIMES,
+      ease: "easeInOut",
+    });
+
+    return () => {
+      ctrlX.stop();
+      ctrlY.stop();
+    };
+  }, [isHandTarget, isUserDragging, reduce, midRad, x, y]);
 
   const strand1 = useTransform(() => {
     const dx = x.get();
@@ -252,12 +284,24 @@ function DraggableSlice({ slice, pizzaRotation, onDragStateChange }) {
     setDraggingThis(true);
     onDragStateChange(true);
 
+    // Read current visual rotation from parent pizza element
+    const parentEl = e.currentTarget.parentElement;
+    const matrix = parentEl ? getComputedStyle(parentEl).transform : "none";
+    let angleRad = 0;
+    if (matrix && matrix !== "none") {
+      const vals = matrix.match(/matrix\(([^)]+)\)/)?.[1]?.split(",").map(Number);
+      if (vals && vals.length >= 2) {
+        angleRad = Math.atan2(vals[1], vals[0]);
+      }
+    }
+    pizzaRotationRef.current = angleRad;
+
     startRef.current = {
       clientX: e.clientX,
       clientY: e.clientY,
       baseX: x.get(),
       baseY: y.get(),
-      theta: (pizzaRotation.get() * Math.PI) / 180,
+      theta: pizzaRotationRef.current,
     };
 
     function onMove(ev) {
@@ -375,7 +419,9 @@ export function HeroPizzaAnimation() {
     return () => clearInterval(id);
   }, [reduce, isDragging]);
 
-  const entryAngle = ENTRY_ANGLES[cycleIndex];
+  const targetSliceIdx = cycleIndex % ORGANIC_SLICES.length;
+  const targetSlice = ORGANIC_SLICES[targetSliceIdx];
+  const targetMidDeg = (targetSlice.start + targetSlice.end) / 2;
   const tone = SKIN_TONES[cycleIndex % SKIN_TONES.length];
 
   return (
@@ -401,7 +447,7 @@ export function HeroPizzaAnimation() {
       {/* Real curling smoke plumes */}
       {!reduce && <RealSmokePlumes />}
 
-      {/* Interactive rotating pizza with organic hand-cut slices */}
+      {/* Interactive rotating pizza with organic hand-cut slices & synced pinching hand */}
       <motion.div
         className="relative z-10 h-[78%] w-[78%] rounded-full"
         style={{ rotate: pizzaRotation }}
@@ -410,22 +456,24 @@ export function HeroPizzaAnimation() {
           <DraggableSlice
             key={idx}
             slice={slice}
-            pizzaRotation={pizzaRotation}
+            isHandTarget={idx === targetSliceIdx}
+            isUserDragging={isDragging}
+            reduce={reduce}
             onDragStateChange={setIsDragging}
           />
         ))}
-      </motion.div>
 
-      {/* Ambient reaching hands */}
-      {!reduce && !isDragging && (
-        <div
-          key={cycleIndex}
-          className="pointer-events-none absolute inset-[11%] z-30"
-          style={{ transform: `rotate(${entryAngle}deg)` }}
-        >
-          <ArticulatedPinchingHand tone={tone} reduce={reduce} />
-        </div>
-      )}
+        {/* Ambient reaching hand locked to the target slice's exact angle */}
+        {!reduce && !isDragging && (
+          <div
+            key={cycleIndex}
+            className="pointer-events-none absolute inset-0 z-30"
+            style={{ transform: `rotate(${targetMidDeg - 22}deg)` }}
+          >
+            <ArticulatedPinchingHand tone={tone} reduce={reduce} />
+          </div>
+        )}
+      </motion.div>
 
       {/* Playful interactive caption */}
       <motion.span
