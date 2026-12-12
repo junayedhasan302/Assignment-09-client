@@ -12,6 +12,7 @@ import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
   Card,
@@ -54,6 +55,7 @@ export default function SignUpPage() {
     register,
     handleSubmit,
     watch,
+    getValues,
     setValue,
     formState: { errors },
   } = useForm({
@@ -120,7 +122,7 @@ export default function SignUpPage() {
         "pfp_pending_signup",
         JSON.stringify({
           role: selectedRole,
-          businessName: selectedRole === "vendor" ? watch("businessName") || "" : "",
+          businessName: selectedRole === "vendor" ? getValues("businessName") || "" : "",
         })
       );
       await authClient.signIn.social({
@@ -215,9 +217,8 @@ export default function SignUpPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 placeholder="Min 6 chars, 1 uppercase, 1 lowercase"
                 {...register("password")}
               />
