@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pfpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F47B20" />
+      <stop offset="100%" stop-color="#C94B16" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#pfpGrad)" />
+  <path d="M32 12 L52 48 Q32 54 12 48 Z" fill="#D9A441" />
+  <path d="M32 16 L47 44 Q32 49 17 44 Z" fill="#FFF4E5" />
+  <circle cx="32" cy="31" r="4" fill="#C94B16" />
+  <circle cx="25" cy="40" r="3.5" fill="#C94B16" />
+  <circle cx="39" cy="39" r="3.5" fill="#C94B16" />
+  <ellipse cx="32" cy="40" rx="2.5" ry="1.4" transform="rotate(-25 32 40)" fill="#3F7D33" />
+</svg>

@@ -1,12 +1,19 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fredoka, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -15,9 +22,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "PizzaHub — Fresh Artisan Pizza Ordering & Delivery",
+  title: "P For Pizza (PFP) — Handcrafted Artisan Pizza Ordering & Delivery",
   description:
-    "Order handcrafted pizzas from verified local pizzerias, track deliveries in real time, and manage your restaurant menu on PizzaHub.",
+    "Order freshly baked pizzas from verified local pizzerias, track deliveries in real time, and manage your kitchen menu on P For Pizza (PFP).",
 };
 
 export default function RootLayout({ children }) {
@@ -25,7 +32,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fredoka.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <AppProviders>

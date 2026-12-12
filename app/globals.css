@@ -3,33 +3,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fffdf7;
-  --foreground: #1c1917;
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --muted: #fef3e2;
-  --muted-foreground: #78716c;
-  --border: #f1e3d3;
-  --primary: #c81e1e;
+  --background: #fff4e5;
+  --foreground: #2d180e;
+  --card: #fffbf4;
+  --card-foreground: #2d180e;
+  --muted: #fbe8d0;
+  --muted-foreground: #6b3a1e;
+  --border: #eed3b3;
+  --primary: #c94b16;
   --primary-foreground: #ffffff;
-  --accent: #ea580c;
+  --accent: #f47b20;
   --accent-foreground: #ffffff;
-  --ring: #ea580c;
+  --crust: #d9a441;
+  --basil: #3f7d33;
+  --ring: #f47b20;
 }
 
 .dark {
-  --background: #120e0c;
-  --foreground: #faf5ef;
-  --card: #1d1613;
-  --card-foreground: #faf5ef;
-  --muted: #291f1a;
-  --muted-foreground: #b8a99a;
-  --border: #362922;
-  --primary: #dc2626;
+  --background: #140d09;
+  --foreground: #fdf2e4;
+  --card: #1f140e;
+  --card-foreground: #fdf2e4;
+  --muted: #2d1d14;
+  --muted-foreground: #d4b499;
+  --border: #3e281b;
+  --primary: #e25f1b;
   --primary-foreground: #ffffff;
-  --accent: #f97316;
+  --accent: #f47b20;
   --accent-foreground: #ffffff;
-  --ring: #f97316;
+  --crust: #d9a441;
+  --basil: #5aa34b;
+  --ring: #f47b20;
 }
 
 @theme inline {
@@ -44,8 +48,11 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-crust: var(--crust);
+  --color-basil: var(--basil);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-fredoka), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 
@@ -53,4 +60,35 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@keyframes pfp-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.pfp-skeleton {
+  background: linear-gradient(90deg, #f6dfc2 25%, #ffefd9 50%, #f6dfc2 75%);
+  background-size: 200% 100%;
+  animation: pfp-shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .pfp-skeleton {
+  background: linear-gradient(90deg, #2a1b13 25%, #3b261b 50%, #2a1b13 75%);
+  background-size: 200% 100%;
+  animation: pfp-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfp-skeleton {
+    animation: none;
+  }
 }
