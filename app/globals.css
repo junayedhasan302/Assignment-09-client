@@ -3,37 +3,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fff4e5;
-  --foreground: #2d180e;
-  --card: #fffbf4;
-  --card-foreground: #2d180e;
-  --muted: #fbe8d0;
-  --muted-foreground: #6b3a1e;
-  --border: #eed3b3;
-  --primary: #c94b16;
+  --background: #faf7f2;
+  --foreground: #181310;
+  --card: #ffffff;
+  --card-foreground: #181310;
+  --muted: #f1ece4;
+  --muted-foreground: #6e5e54;
+  --border: #e7dfd5;
+  --primary: #df461c;
   --primary-foreground: #ffffff;
-  --accent: #f47b20;
-  --accent-foreground: #ffffff;
+  --accent: #f59e0b;
+  --accent-foreground: #181310;
   --crust: #d9a441;
-  --basil: #3f7d33;
-  --ring: #f47b20;
+  --basil: #2e6f40;
+  --ring: #df461c;
 }
 
 .dark {
-  --background: #140d09;
-  --foreground: #fdf2e4;
-  --card: #1f140e;
-  --card-foreground: #fdf2e4;
-  --muted: #2d1d14;
-  --muted-foreground: #d4b499;
-  --border: #3e281b;
-  --primary: #e25f1b;
+  --background: #110e0c;
+  --foreground: #f8f4ee;
+  --card: #1b1613;
+  --card-foreground: #f8f4ee;
+  --muted: #261f1b;
+  --muted-foreground: #b8aba1;
+  --border: #332924;
+  --primary: #f05a28;
   --primary-foreground: #ffffff;
-  --accent: #f47b20;
-  --accent-foreground: #ffffff;
+  --accent: #f59e0b;
+  --accent-foreground: #110e0c;
   --crust: #d9a441;
-  --basil: #5aa34b;
-  --ring: #f47b20;
+  --basil: #4ca365;
+  --ring: #f05a28;
 }
 
 @theme inline {
@@ -52,7 +52,7 @@
   --color-basil: var(--basil);
   --color-ring: var(--ring);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-display: var(--font-fredoka), system-ui, sans-serif;
+  --font-display: var(--font-chewy), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 
@@ -64,6 +64,28 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* Left-to-right color sweep on hover */
+.pfp-hover-wipe {
+  background-image: linear-gradient(
+    90deg,
+    var(--primary) 0%,
+    var(--accent) 48%,
+    var(--foreground) 52%,
+    var(--foreground) 100%
+  );
+  background-size: 210% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pfp-hover-wipe:hover {
+  background-position: 0% 0;
 }
 
 @keyframes pfp-shimmer {
@@ -76,19 +98,21 @@ body {
 }
 
 .pfp-skeleton {
-  background: linear-gradient(90deg, #f6dfc2 25%, #ffefd9 50%, #f6dfc2 75%);
+  background: linear-gradient(90deg, #efe8de 25%, #faf6f0 50%, #efe8de 75%);
   background-size: 200% 100%;
   animation: pfp-shimmer 1.6s ease-in-out infinite;
 }
 
 .dark .pfp-skeleton {
-  background: linear-gradient(90deg, #2a1b13 25%, #3b261b 50%, #2a1b13 75%);
+  background: linear-gradient(90deg, #241d19 25%, #312822 50%, #241d19 75%);
   background-size: 200% 100%;
   animation: pfp-shimmer 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pfp-skeleton {
+  .pfp-skeleton,
+  .pfp-hover-wipe {
     animation: none;
+    transition: none;
   }
 }

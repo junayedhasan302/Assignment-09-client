@@ -98,27 +98,30 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-[#FFF4E5] via-[#FFE9CE] to-[#FAD8B4] dark:from-[#1D120B] dark:via-[#140D09] dark:to-[#24160D]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
+      <section className="relative overflow-hidden border-b border-border bg-background">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
             className="space-y-6"
           >
-            <Badge variant="accent" className="px-3.5 py-1 text-xs">
+            <Badge variant="accent" className="px-3.5 py-1 text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" />
-              Hot, Fresh &amp; Handcrafted • PFP
+              Wood-Fired &amp; Fresh • PFP
             </Badge>
-            <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Freshly Baked Slices,{" "}
-              <span className="text-primary">Delivered</span> Straight to Your
-              Table
+            <h1 className="font-display text-4xl tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              <span className="pfp-hover-wipe inline-block">
+                Freshly Baked Slices,
+              </span>{" "}
+              <span className="text-primary">Delivered</span>{" "}
+              <span className="pfp-hover-wipe inline-block">
+                Straight to You
+              </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Discover top-rated local pizzerias, customize your delivery
-              schedule, and track every slice from oven to doorstep on P For
-              Pizza.
+              Discover independent local pizzerias, schedule your delivery, and
+              track every slice from oven to doorstep on P For Pizza.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/menu">
@@ -151,7 +154,7 @@ export default function HomePage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <Badge className="mb-2">Chef&apos;s Selection</Badge>
-            <h2 className="font-display text-3xl font-bold tracking-tight">
+            <h2 className="pfp-hover-wipe inline-block font-display text-3xl tracking-tight">
               Featured Menu Items
             </h2>
             <p className="mt-1 text-muted-foreground">
@@ -204,7 +207,7 @@ export default function HomePage() {
       <section className="border-y border-border bg-muted/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
-            <h2 className="font-display text-3xl font-bold tracking-tight">
+            <h2 className="pfp-hover-wipe inline-block font-display text-3xl tracking-tight">
               Explore Pizza Categories
             </h2>
             <p className="mt-2 text-muted-foreground">
@@ -243,7 +246,7 @@ export default function HomePage() {
       {/* Why Choose P For Pizza */}
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight">
+          <h2 className="pfp-hover-wipe inline-block font-display text-3xl tracking-tight">
             Why Choose P For Pizza?
           </h2>
           <p className="mt-2 text-muted-foreground">
@@ -273,7 +276,7 @@ export default function HomePage() {
       <section className="border-t border-border bg-card py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
-            <h2 className="font-display text-3xl font-bold tracking-tight">
+            <h2 className="pfp-hover-wipe inline-block font-display text-3xl tracking-tight">
               How P For Pizza Works
             </h2>
             <p className="mt-2 text-muted-foreground">

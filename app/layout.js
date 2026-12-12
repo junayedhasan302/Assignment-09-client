@@ -1,13 +1,13 @@
-import { Fredoka, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { Chewy, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
+const chewy = Chewy({
+  variable: "--font-chewy",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${fredoka.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${chewy.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <AppProviders>
