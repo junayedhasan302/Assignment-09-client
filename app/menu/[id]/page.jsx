@@ -11,9 +11,12 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   Calendar,
+  CheckCircle2,
   Clock,
+  CreditCard,
   Flame,
   Loader2,
+  Lock,
   MapPin,
   MessageSquare,
   ShieldAlert,
@@ -21,6 +24,7 @@ import {
   Sparkles,
   Store,
   Truck,
+  X,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/components/providers/AppProviders";
@@ -51,6 +55,8 @@ export default function MenuItemDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [checkoutOrder, setCheckoutOrder] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState("card");
 
   const {
     register,
@@ -93,25 +99,36 @@ export default function MenuItemDetailsPage() {
     };
   }, [id, token, authLoading, user]);
 
-  async function onSubmitOrder(values) {
+  function onSubmitOrder(values) {
     if (!user || !token) {
       router.push(`/sign-in?redirect=${encodeURIComponent(`/menu/${id}`)}`);
       return;
     }
+    setCheckoutOrder(values);
+  }
+
+  async function handleConfirmCheckout() {
+    if (!checkoutOrder || !user || !token) return;
 
     setSubmitting(true);
     try {
+      await new Promise((resolve) => setTimeout(resolve, 550));
       await apiFetch("/orders", {
         method: "POST",
         token,
         body: {
           itemId: item._id,
-          deliveryDate: values.deliveryDate,
-          deliveryAddress: values.deliveryAddress,
-          message: values.message || "",
+          deliveryDate: checkoutOrder.deliveryDate,
+          deliveryAddress: checkoutOrder.deliveryAddress,
+          message: checkoutOrder.message || "",
         },
       });
-      toast.success("Order placed! Track it in your Customer Dashboard.");
+      toast.success(
+        paymentMethod === "card"
+          ? "Payment confirmed & order placed! Track it in your dashboard."
+          : "Order placed (Cash on Delivery)! Track it in your dashboard."
+      );
+      setCheckoutOrder(null);
       reset();
       router.push("/dashboard/customer");
     } catch (err) {
@@ -473,6 +490,145 @@ export default function MenuItemDetailsPage() {
           </div>
         </div>
       </div>
+
+      {/* Stripe-style Demo Checkout Confirmation Modal */}
+      {checkoutOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkout-modal-title"
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+            {/* Top Stripe-vibe Indigo Bar */}
+            <div className="flex items-center justify-between bg-[#635BFF] px-5 py-3.5 text-white">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4" />
+                <span id="checkout-modal-title" className="text-sm font-bold tracking-wide">
+                  P For Pizza • Secured Checkout
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => !submitting && setCheckoutOrder(null)}
+                aria-label="Close checkout"
+                className="rounded-lg p-1 text-white/80 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-5 p-6">
+              {/* Order Summary */}
+              <div className="flex items-center gap-3.5 rounded-2xl border border-border bg-muted/40 p-3.5">
+                <Image
+                  src={images[0]}
+                  alt={item.itemName}
+                  width={64}
+                  height={64}
+                  unoptimized
+                  className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold">{item.itemName}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {vendorName} • {checkoutOrder.deliveryDate}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {checkoutOrder.deliveryAddress}
+                  </p>
+                </div>
+                <span className="shrink-0 text-lg font-black text-foreground">
+                  ${Number(item.price).toFixed(2)}
+                </span>
+              </div>
+
+              {/* Payment Method Selector */}
+              <div className="space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Payment Method
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("card")}
+                  className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                    paymentMethod === "card"
+                      ? "border-[#635BFF] bg-[#635BFF]/5 ring-2 ring-[#635BFF]/20"
+                      : "border-border hover:bg-muted/50"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#635BFF]/10 text-[#635BFF]">
+                      <CreditCard className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">Express Card (Demo)</p>
+                      <p className="text-xs text-muted-foreground">
+                        •••• •••• •••• 4242 • No live charge
+                      </p>
+                    </div>
+                  </div>
+                  {paymentMethod === "card" && (
+                    <CheckCircle2 className="h-4 w-4 text-[#635BFF]" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("cod")}
+                  className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                    paymentMethod === "cod"
+                      ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                      : "border-border hover:bg-muted/50"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Truck className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">Cash on Delivery</p>
+                      <p className="text-xs text-muted-foreground">
+                        Pay when your hot pizza arrives
+                      </p>
+                    </div>
+                  </div>
+                  {paymentMethod === "cod" && (
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                  )}
+                </button>
+              </div>
+
+              <Button
+                type="button"
+                size="lg"
+                disabled={submitting}
+                onClick={handleConfirmCheckout}
+                className="w-full rounded-xl bg-[#635BFF] font-bold text-white shadow-lg shadow-[#635BFF]/25 transition-all hover:bg-[#5249F5]"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Processing Payment...
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-4 w-4" />
+                    {paymentMethod === "card"
+                      ? `Pay $${Number(item.price).toFixed(2)}`
+                      : `Confirm Order ($${Number(item.price).toFixed(2)})`}
+                  </>
+                )}
+              </Button>
+
+              <p className="text-center text-[11px] text-muted-foreground">
+                Demo checkout confirmation — no real card is charged.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
