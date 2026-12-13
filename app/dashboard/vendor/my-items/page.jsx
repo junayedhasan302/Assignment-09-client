@@ -7,12 +7,15 @@ import { toast } from "sonner";
 import {
   Edit,
   Eye,
+  ImagePlus,
+  Loader2,
   PlusCircle,
   Power,
   Trash2,
   UtensilsCrossed,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { prepareImageForUpload } from "@/lib/image-compress";
 import { MENU_STATUS_META, PIZZA_CATEGORIES } from "@/lib/constants";
 import { useAuth } from "@/components/providers/AppProviders";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -33,6 +36,7 @@ function MyMenuItemsContent() {
   const [editingItem, setEditingItem] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const loadItems = useCallback(async () => {
     if (!token) return;
@@ -87,9 +91,46 @@ function MyMenuItemsContent() {
     }
   }
 
+  async function handleEditImageUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file || !editingItem) return;
+    const currentImages = editingItem.images || [];
+    if (currentImages.length >= 5) {
+      toast.error("Maximum 5 images per menu item.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const readyFile = await prepareImageForUpload(file);
+      const formData = new FormData();
+      formData.append("image", readyFile);
+      const res = await apiFetch("/upload/image", {
+        method: "POST",
+        token,
+        body: formData,
+        isFormData: true,
+      });
+      setEditingItem((prev) =>
+        prev ? { ...prev, images: [...(prev.images || []), res.url] } : prev
+      );
+      toast.success("Image uploaded!");
+    } catch (err) {
+      toast.error(err.message || "Image upload failed.");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
+  }
+
   async function handleSaveEdit(e) {
     e.preventDefault();
     if (!editingItem) return;
+    if (!editingItem.images || editingItem.images.length === 0) {
+      toast.error("At least one item image is required.");
+      return;
+    }
     setSaving(true);
     try {
       await apiFetch(`/vendor/menu/${editingItem._id}`, {
@@ -101,6 +142,7 @@ function MyMenuItemsContent() {
           price: Number(editingItem.price),
           location: editingItem.location,
           description: editingItem.description,
+          images: editingItem.images,
         },
       });
       toast.success("Menu item updated.");
@@ -183,7 +225,12 @@ function MyMenuItemsContent() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setEditingItem({ ...item })}
+                      onClick={() =>
+                        setEditingItem({
+                          ...item,
+                          images: Array.isArray(item.images) ? [...item.images] : [],
+                        })
+                      }
                     >
                       <Edit className="h-3.5 w-3.5" />
                       Edit
@@ -217,7 +264,7 @@ function MyMenuItemsContent() {
       {/* Edit Modal */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <Card className="w-full max-w-lg">
+          <Card className="max-h-[90vh] w-full max-w-lg overflow-y-auto">
             <CardContent className="space-y-4 p-6">
               <h3 className="text-lg font-bold">Edit Menu Item</h3>
               <form onSubmit={handleSaveEdit} className="space-y-3">
@@ -281,15 +328,72 @@ function MyMenuItemsContent() {
                     required
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label>Item Images (Max 5)</Label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-muted/40 px-3.5 py-2 text-sm font-medium hover:bg-muted">
+                      {uploadingImage ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                      ) : (
+                        <ImagePlus className="h-4 w-4 text-primary" />
+                      )}
+                      <span>{uploadingImage ? "Uploading..." : "Add / Change Image"}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        className="hidden"
+                        disabled={uploadingImage || (editingItem.images?.length || 0) >= 5}
+                        onChange={handleEditImageUpload}
+                      />
+                    </label>
+                  </div>
+                  {editingItem.images?.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+                      {editingItem.images.map((url, idx) => (
+                        <div
+                          key={`${url}-${idx}`}
+                          className="group relative overflow-hidden rounded-xl border border-border"
+                        >
+                          <Image
+                            src={url}
+                            alt={`Item image ${idx + 1}`}
+                            width={120}
+                            height={120}
+                            unoptimized
+                            className="aspect-square w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingItem((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      images: prev.images.filter((_, i) => i !== idx),
+                                    }
+                                  : prev
+                              )
+                            }
+                            className="absolute right-1 top-1 cursor-pointer rounded-full bg-black/70 p-1 text-white opacity-90 hover:bg-red-600"
+                            aria-label="Remove image"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={saving || uploadingImage}
                     onClick={() => setEditingItem(null)}
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={saving}>
+                  <Button type="submit" disabled={saving || uploadingImage}>
                     {saving ? "Saving..." : "Save Changes"}
                   </Button>
                 </div>
