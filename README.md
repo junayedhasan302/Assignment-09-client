@@ -3,7 +3,8 @@
 Modern, responsive web application for **P For Pizza (PFP) — Pizza Ordering & Delivery Platform**, built with Next.js App Router, JavaScript, Tailwind CSS v4, ShadCN-style UI components, Framer Motion, Lucide Icons, React Hook Form, Zod, Sonner, and Better Auth.
 
 ## Live & Repository Links
-- **Live Website:** `<ADD_YOUR_DEPLOYED_CLIENT_URL>`
+- **Live Website:** https://pforpizza.vercel.app
+- **Live Backend API:** https://pforpizza-server.vercel.app
 - **Client Repository:** https://github.com/junayedhasan302/Assignment-09-client
 - **Server Repository:** https://github.com/junayedhasan302/Assignment-09-server
 
